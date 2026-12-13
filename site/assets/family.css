@@ -1,0 +1,11 @@
+/* The health family bar and footer line (AgileCell__Service__Health family.md), on every page of this site,
+   the seed's pages included. Self-contained: no variables from the other style sheets. Interim markup until
+   cl-1.health.site's reference lands in Site__Health. */
+.family-bar { display:flex; flex-wrap:wrap; gap:.15rem 1.25rem; justify-content:center; padding:.35rem 1rem; background:#103f43; font:600 .85rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif }
+.family-bar a { display:inline-flex; align-items:center; min-height:2rem; color:#d7ece6; text-decoration:none }
+.family-bar a:hover, .family-bar a:focus-visible { color:#fff; text-decoration:underline }
+.family-bar a[aria-current=page] { color:#fff; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.35em }
+/* On the seed's pages, the seed's "Sovereign Website" corner menu sits below the bar. */
+.family-bar ~ .family-credit { --family-top: 4.4rem }
+.family-foot { margin:.8rem 0 0; font-size:.85rem; line-height:1.6 }
+@media (max-width:30rem) { .family-bar ~ .family-credit { --family-top: 6.8rem } }
