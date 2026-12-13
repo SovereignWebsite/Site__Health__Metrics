@@ -184,3 +184,17 @@ test('an expired upload address gives a plain message', async () => {
   await d2.setup();
   await assert.rejects(d2.add(input, { file: file(10) }), { message: 'The upload address expired. Add the file again.' });
 });
+
+test('the upload check (Q1) passes on the twin and reports no token or upload address', async () => {
+  const { runUploadCheck } = await import('../site/js/q1-check.mjs');
+  const { g, session } = await signedIn();
+  const lines = [];
+  const r = await runUploadCheck(session, (l) => lines.push(l));
+  assert.equal(r.multiChunk, 'passed');
+  assert.equal(r.cancel, 'passed');
+  const text = lines.join('\n');
+  assert.match(text, /Location readable/);
+  assert.doesNotMatch(text, /fake-token|upload_id/);
+  assert.ok([...g.files.values()].filter((f) => f.name === 'q1-upload-check-fictional.bin').every((f) => f.trashed));
+  assert.equal([...g.sheets.values()][0].tabs[0].rows.length, 1);
+});

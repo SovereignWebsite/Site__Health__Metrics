@@ -6,9 +6,11 @@ import { createMetricsDrive, TYPES, MetricsError } from './drive-files.mjs';
 import { createFakeGoogle } from './fake-google.mjs';
 import { join, filter, byMonth, size, sort, driveLink } from './records.mjs';
 import { config } from './config.js';
+import { runUploadCheck } from './q1-check.mjs';
 
 const $ = (id) => document.getElementById(id);
 const demo = new URLSearchParams(location.search).get('demo') === '1';
+const q1 = !demo && new URLSearchParams(location.search).get('q1') === '1';
 const BIG = 2 * 1024 ** 3;
 let g = null, session = null, drive = null, data = { records: [], unlisted: [] }, view = 'list', busy = false, pending = null;
 
@@ -66,6 +68,23 @@ async function signIn() {
       status('Google\'s sign-in is still loading. Wait a moment and try again.', 'error');
     } else status(explain(e), 'error');
   } finally { busy = false; }
+}
+
+// The upload check (Q1): grant() is the first thing awaited, as in signIn().
+async function q1Run() {
+  if (busy) return;
+  busy = true;
+  $('q1-run').disabled = true;
+  const out = $('q1-report');
+  out.textContent = '';
+  const report = (t) => { out.textContent += `${t}\n`; };
+  try {
+    session ??= makeSession();
+    await session.grant(['appdata', 'file']);
+    await runUploadCheck(session, report);
+  } catch (e) {
+    report(`Sign-in did not finish: ${e?.message || e}`);
+  } finally { busy = false; $('q1-run').disabled = false; }
 }
 
 async function signOut() {
@@ -235,7 +254,11 @@ function init() {
   for (const e of document.querySelectorAll('[data-demo]')) e.hidden = !demo;
   for (const e of document.querySelectorAll('[data-google]')) e.hidden = demo;
   if (demo) { signIn(); return; }
-  if (!config.clientId) {
+  if (q1 && config.clientId) {
+    $('q1').hidden = false;
+    $('q1-run').addEventListener('click', q1Run);
+  }
+  if (!config.clientId || !config.signInOpen) {
     $('signin-button').disabled = true;
     $('not-on').hidden = false;
     return;
