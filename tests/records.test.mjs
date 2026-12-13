@@ -45,3 +45,9 @@ test('only https Drive and Docs links become hrefs', async () => {
   assert.equal(driveLink('https://docs.google.com/spreadsheets/d/x/edit'), 'https://docs.google.com/spreadsheets/d/x/edit');
   for (const bad of ['javascript:alert(1)', 'http://drive.google.com/x', 'https://drive.google.com.example.org/x', 'https://example.org/', '', undefined]) assert.equal(driveLink(bad), null, String(bad));
 });
+
+test('demo Open shows only types that cannot run on the origin (MET-1)', async () => {
+  const { safeOpenType } = await import('../site/js/records.mjs');
+  for (const t of ['image/png', 'image/jpeg', 'video/mp4', 'audio/mpeg', 'application/pdf', 'text/plain']) assert.equal(safeOpenType(t), t);
+  for (const t of ['text/html', 'image/svg+xml', 'application/xhtml+xml', 'text/xml', 'application/javascript', '', undefined, 'IMAGE/SVG+XML; charset=utf-8']) assert.equal(safeOpenType(t), 'application/octet-stream', String(t));
+});

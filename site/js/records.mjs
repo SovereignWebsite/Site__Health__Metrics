@@ -64,3 +64,12 @@ export function size(bytes) {
 export function driveLink(url) {
   try { const u = new URL(url); return u.protocol === 'https:' && ['drive.google.com', 'docs.google.com'].includes(u.hostname) ? u.href : null; } catch { return null; }
 }
+
+// The type a file opened in the demo is shown with (cl-1.security.semgrep, MET-1): only types a browser shows
+// without running anything on this origin; HTML, SVG, XML and the rest are offered as a download instead.
+export function safeOpenType(type) {
+  const t = String(type || '').toLowerCase().split(';')[0].trim();
+  if (t === 'image/svg+xml') return 'application/octet-stream';
+  if (/^(image|video|audio)\/[a-z0-9.+-]+$/.test(t) || t === 'application/pdf' || t === 'text/plain') return t;
+  return 'application/octet-stream';
+}

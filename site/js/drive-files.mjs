@@ -221,12 +221,14 @@ export function createMetricsDrive(session, { now = () => new Date(), sleep = (m
   function deleteRow(rowId) {
     const { sheetId } = need();
     return serial(async () => {
-      const before = await columnA(sheetId);
-      const index = before.indexOf(rowId);
-      if (index < 1) return false;
+      // The tab's id first, then column A just before the delete, so the window for a change from another device
+      // is one request wide (cl-1.security.semgrep, MET-2).
       const meta = await (await ok(await f(`${SHEETS}/${encodeURIComponent(sheetId)}?fields=sheets.properties`), 'read the sheet')).json();
       const tab = meta.sheets?.find((s) => s.properties?.title === 'data')?.properties?.sheetId;
       if (tab === undefined) throw new MetricsError('The details sheet has no "data" tab.', { code: 'sheet' });
+      const before = await columnA(sheetId);
+      const index = before.indexOf(rowId);
+      if (index < 1) return false;
       await ok(await f(`${SHEETS}/${encodeURIComponent(sheetId)}:batchUpdate`, { method: 'POST', headers: json, body: JSON.stringify({ requests: [{ deleteDimension: { range: { sheetId: tab, dimension: 'ROWS', startIndex: index, endIndex: index + 1 } } }] }) }), 'remove the row');
       const after = await columnA(sheetId);
       const expected = before.filter((_, i) => i !== index);

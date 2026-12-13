@@ -4,7 +4,7 @@
 import { createSession, loadGis } from '../vendor/health-check/8646e94/vendor/g17/v0.8.0/index.mjs';
 import { createMetricsDrive, TYPES, MetricsError } from './drive-files.mjs';
 import { createFakeGoogle } from './fake-google.mjs';
-import { join, filter, byMonth, size, sort, driveLink } from './records.mjs';
+import { join, filter, byMonth, size, sort, driveLink, safeOpenType } from './records.mjs';
 import { config } from './config.js';
 import { runUploadCheck } from './q1-check.mjs';
 
@@ -117,7 +117,7 @@ function openButton(r) {
   if (demo) {
     return el('button', { type: 'button', class: 'secondary', text: 'Open', onclick: () => {
       const f = g.files.get(r.file.id);
-      const url = URL.createObjectURL(new Blob([f.data], { type: f.mimeType }));
+      const url = URL.createObjectURL(new Blob([f.data], { type: safeOpenType(f.mimeType) }));
       window.open(url, '_blank', 'noopener');
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     } });
