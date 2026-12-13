@@ -1,4 +1,4 @@
-/* Health metrics: this site's own layer on top of the health-check template's CSS (vendor/health-check/40f60a0,
+/* Health metrics: this site's own layer on top of the health-check template's CSS (vendor/health-check/8646e94,
    copied unchanged). Only what the template has no class for. */
 .mast .brand svg { color:var(--sea) }
 .notice-line { color:var(--muted) }

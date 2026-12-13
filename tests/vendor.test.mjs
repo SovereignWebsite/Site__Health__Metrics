@@ -9,7 +9,7 @@ import { join } from 'node:path';
 const root = new URL('../site/vendor/health-check/', import.meta.url).pathname;
 const pins = readdirSync(root).filter((d) => statSync(join(root, d)).isDirectory());
 
-test('one pinned template commit', () => assert.deepEqual(pins, ['40f60a0']));
+test('one pinned template commit', () => assert.deepEqual(pins, ['8646e94']));
 
 for (const pin of pins) {
   const dir = join(root, pin);
@@ -27,9 +27,9 @@ for (const pin of pins) {
     assert.deepEqual(walk(dir).filter((x) => !listed.has(x)), []);
   });
   test(`${pin}: g17 files match g17's own manifest`, () => {
-    const g = JSON.parse(readFileSync(join(dir, 'vendor/g17/v0.7.0/manifest.json'), 'utf8'));
+    const g = JSON.parse(readFileSync(join(dir, 'vendor/g17/v0.8.0/manifest.json'), 'utf8'));
     for (const f of g.files.filter((x) => !x.path.startsWith('notes/'))) {
-      const data = readFileSync(join(dir, 'vendor/g17/v0.7.0', f.path));
+      const data = readFileSync(join(dir, 'vendor/g17/v0.8.0', f.path));
       assert.equal(createHash('sha256').update(data).digest('hex'), f.sha256, f.path);
     }
   });

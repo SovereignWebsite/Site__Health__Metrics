@@ -1,0 +1,92 @@
+{
+ "template": "SovereignWebsite/Site__Template__Health-Check",
+ "commit": "8646e94be1c3faea5c50d507af561b8ad14463be",
+ "pin": "8646e94",
+ "rule": "Copied byte for byte; never edited. tests/vendor.test.mjs checks each file against this list.",
+ "files": [
+  {
+   "path": "vendor/g17/v0.8.0/index.mjs",
+   "from": "site/vendor/g17/v0.8.0/index.mjs",
+   "sha256": "8e1f50d4e8494646e43d9711b49cd3e215af3b423133afd62c24c691b51b15d1",
+   "size": 744
+  },
+  {
+   "path": "vendor/g17/v0.8.0/errors.mjs",
+   "from": "site/vendor/g17/v0.8.0/errors.mjs",
+   "sha256": "d3bb0299a8c09cc27235ba64e4642d949cb6795c3c714b580d6bc92844db117a",
+   "size": 1122
+  },
+  {
+   "path": "vendor/g17/v0.8.0/token.mjs",
+   "from": "site/vendor/g17/v0.8.0/token.mjs",
+   "sha256": "6bf68272738e238d52e022595796f9646d64a8672e8f968c9d49dfedebb0156d",
+   "size": 15035
+  },
+  {
+   "path": "vendor/g17/v0.8.0/identity.mjs",
+   "from": "site/vendor/g17/v0.8.0/identity.mjs",
+   "sha256": "1d077f84035368bdc2a3f65c35bd063736b87ec04bd693899e238dc0b8b3e926",
+   "size": 9300
+  },
+  {
+   "path": "vendor/g17/v0.8.0/keystore.mjs",
+   "from": "site/vendor/g17/v0.8.0/keystore.mjs",
+   "sha256": "a6e2c43dade94cde69ba3db67b97ecd748ed0973e59bbd4b7f3dbb800f7a61a0",
+   "size": 7776
+  },
+  {
+   "path": "vendor/g17/v0.8.0/appdata.mjs",
+   "from": "site/vendor/g17/v0.8.0/appdata.mjs",
+   "sha256": "39efcb4cd0aa03add38d8286060cba4578fd5cc29e3ebb45ae3af68c7316090a",
+   "size": 3079
+  },
+  {
+   "path": "vendor/g17/v0.8.0/sheets.mjs",
+   "from": "site/vendor/g17/v0.8.0/sheets.mjs",
+   "sha256": "1e57d662e4f2f552ae0c3284ddfc6c181a1ac5de28a6f5d106ede583357ec27f",
+   "size": 4920
+  },
+  {
+   "path": "vendor/g17/v0.8.0/gmail.mjs",
+   "from": "site/vendor/g17/v0.8.0/gmail.mjs",
+   "sha256": "876b50c9c9f9992179c7ddeec6c674956f24dc73b8e1969c5774296f4f834b52",
+   "size": 19483
+  },
+  {
+   "path": "vendor/g17/v0.8.0/manifest.json",
+   "from": "site/vendor/g17/v0.8.0/manifest.json",
+   "sha256": "1967dc0d49158cee770fc59c6717f3b987290550f7ad5fcea368074d631ca90a",
+   "size": 2498
+  },
+  {
+   "path": "vendor/g17/v0.8.0/README.md",
+   "from": "site/vendor/g17/v0.8.0/README.md",
+   "sha256": "043efa7786d2622437637a9632daa0f2b166a20b91a6659b0e4f28c2bde49e45",
+   "size": 9754
+  },
+  {
+   "path": "assets/visit.css",
+   "from": "site/assets/visit.css",
+   "sha256": "5917c9064a03cfe42d6d2361ce2f9f80248637f8f2122f6ab15a416c0e763bc5",
+   "size": 39525
+  },
+  {
+   "path": "assets/home.css",
+   "from": "site/assets/home.css",
+   "sha256": "9761321021057d25ca892800d36571cbfbc02fd6eda0380be947a62a1114a943",
+   "size": 12532
+  },
+  {
+   "path": "assets/landing.css",
+   "from": "site/assets/landing.css",
+   "sha256": "0c808608a275bbe7e5d8b4f6a34e6b3756cfbf7a675f2ef3e2a6c8f5625561ad",
+   "size": 4946
+  },
+  {
+   "path": "assets/doc.css",
+   "from": "site/assets/doc.css",
+   "sha256": "ffb9a87942e70477694fdbaf750460ec3bea3e92d5a2d3d1c2194b3fab4922be",
+   "size": 8978
+  }
+ ]
+}

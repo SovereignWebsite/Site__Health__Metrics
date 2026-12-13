@@ -5,13 +5,13 @@
 # cl-1.health.template says a commit is reviewed (cl-1.google.dev) and scanned (cl-1.security.semgrep).
 #   bash tools/sync-template.sh 40f60a0 [path to a clone of the template]
 set -euo pipefail
-PIN="${1:?template commit, e.g. 40f60a0}"; SRC="${2:-}"
+PIN="${1:?template commit, e.g. 8646e94}"; SRC="${2:-}"
 cd "$(git rev-parse --show-toplevel)"
 FILES=(
-  site/vendor/g17/v0.7.0/index.mjs site/vendor/g17/v0.7.0/errors.mjs site/vendor/g17/v0.7.0/token.mjs
-  site/vendor/g17/v0.7.0/identity.mjs site/vendor/g17/v0.7.0/keystore.mjs site/vendor/g17/v0.7.0/appdata.mjs
-  site/vendor/g17/v0.7.0/sheets.mjs site/vendor/g17/v0.7.0/gmail.mjs site/vendor/g17/v0.7.0/manifest.json
-  site/vendor/g17/v0.7.0/README.md
+  site/vendor/g17/v0.8.0/index.mjs site/vendor/g17/v0.8.0/errors.mjs site/vendor/g17/v0.8.0/token.mjs
+  site/vendor/g17/v0.8.0/identity.mjs site/vendor/g17/v0.8.0/keystore.mjs site/vendor/g17/v0.8.0/appdata.mjs
+  site/vendor/g17/v0.8.0/sheets.mjs site/vendor/g17/v0.8.0/gmail.mjs site/vendor/g17/v0.8.0/manifest.json
+  site/vendor/g17/v0.8.0/README.md
   site/assets/visit.css site/assets/home.css site/assets/landing.css site/assets/doc.css
 )
 if [ -z "$SRC" ]; then SRC=$(mktemp -d); git clone -q https://github.com/SovereignWebsite/site__template__health-check "$SRC"; fi

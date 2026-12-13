@@ -1,7 +1,7 @@
 // The records page: sign in, add files and records, see them as a list or a timeline, filter, open, delete.
 // Everything goes to the person's own Google Drive (drive-files.mjs), or, in the demo (?demo=1), to an in-memory
 // twin (fake-google.mjs) filled with fictional records. Text from Drive is only ever set with textContent.
-import { createSession } from '../vendor/health-check/40f60a0/vendor/g17/v0.7.0/index.mjs';
+import { createSession, loadGis } from '../vendor/health-check/8646e94/vendor/g17/v0.8.0/index.mjs';
 import { createMetricsDrive, TYPES, MetricsError } from './drive-files.mjs';
 import { createFakeGoogle } from './fake-google.mjs';
 import { join, filter, byMonth, size, sort, driveLink } from './records.mjs';
@@ -42,8 +42,8 @@ function makeSession() {
 // Safari counts a tap only until the first await, so grant() (which asks Google for the token at once) is the first
 // thing awaited here; GIS loads at page load (script tag in the page). If the pop-up is still blocked or closes at once,
 // a "Continue with Google" button retries from its own tap (Site__Template__Health-Check 28861a2; AgileCell__Platform__Google
-// docs/briefs/2026-12-13-safari-sign-in.md). G17 v0.7.0 has no err.reason yet, so its message is matched.
-export const popupProblem = (e) => /popup_failed_to_open|popup_closed|popup/i.test(String(e?.message || ''));
+// docs/briefs/2026-12-13-safari-sign-in.md). G17 v0.8.0 gives err.reason, so the page branches on it, not on text.
+const popupProblem = (e) => e?.reason === 'popup_blocked' || e?.reason === 'popup_closed';
 async function signIn() {
   if (busy) return;
   busy = true;
@@ -64,8 +64,11 @@ async function signIn() {
     if (popupProblem(e)) {
       status('Sign-in did not finish. Choose Continue with Google to try again.', 'error');
       $('retry').hidden = false; $('retry').focus();
-    } else if (/not loaded/i.test(String(e?.message))) {
-      status('Google\'s sign-in is still loading. Wait a moment and try again.', 'error');
+    } else if (e?.reason === 'cancelled') {
+      status('Sign-in was cancelled. Your records are only shown after you sign in.');
+    } else if (e?.reason === 'gis_missing') {
+      status('Google\'s sign-in did not load. Check your connection, then try again.', 'error');
+      loadGis().catch(() => {});
     } else status(explain(e), 'error');
   } finally { busy = false; }
 }
