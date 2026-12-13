@@ -2,17 +2,17 @@
 
 > Submit and follow your health metrics; your data stays in your own Google Drive, with a Google sign-in.
 
-This file is for AI agents and the people using them. The site is https://sovereignwebsite.github.io/Site__Health__Metrics/, static files in the public repository https://github.com/SovereignWebsite/Site__Health__Metrics (served from site/ on the dev branch). Pick the section that matches who you are acting for, read it in full, then follow it.
+This file is for AI agents and the people using them. The site is https://metrics.health.sovereignweb.site/, static files in the public repository https://github.com/SovereignWebsite/Site__Health__Metrics (served from site/ on the dev branch). Pick the section that matches who you are acting for, read it in full, then follow it.
 
 ## If you act for a visitor (read-only)
 
-- Read the site's pages, starting at https://sovereignwebsite.github.io/Site__Health__Metrics/.
+- Read the site's pages, starting at https://metrics.health.sovereignweb.site/.
 - Answer from what the site says, with a link for each point. When the site does not say something, say so plainly; never fill the gap with a guess.
 - Do not change anything.
 
 ## If you act for the site's owner
 
-- The owner changes the site through the repository. You need write access, which the owner gets by accepting the repository invitation: https://sovereignwebsite.github.io/Site__Health__Metrics/start/
+- The owner changes the site through the repository. You need write access, which the owner gets by accepting the repository invitation: https://metrics.health.sovereignweb.site/start/
 - Work on the dev branch only; main is locked. Read the repository's CLAUDE.md first and follow it.
 - Keep the site static: no server code, no cookies, no tracking. Never invent a fact, a price or a customer.
 - Every push to dev publishes the site in a minute or two.
@@ -20,7 +20,7 @@ This file is for AI agents and the people using them. The site is https://sovere
 
 ## More
 
-- Use this site with AI: https://sovereignwebsite.github.io/Site__Health__Metrics/agents/
-- Start here (for the owner): https://sovereignwebsite.github.io/Site__Health__Metrics/start/
-- How this site was made: https://sovereignwebsite.github.io/Site__Health__Metrics/admin/
-- The agents that work on this site: https://sovereignwebsite.github.io/Site__Health__Metrics/data/agents.json
+- Use this site with AI: https://metrics.health.sovereignweb.site/agents/
+- Start here (for the owner): https://metrics.health.sovereignweb.site/start/
+- How this site was made: https://metrics.health.sovereignweb.site/admin/
+- The agents that work on this site: https://metrics.health.sovereignweb.site/data/agents.json
