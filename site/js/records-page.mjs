@@ -37,9 +37,16 @@ function makeSession() {
   return createSession({ clientId: config.clientId, account: 'verified' });
 }
 
+// Safari counts a tap only until the first await, so grant() (which asks Google for the token at once) is the first
+// thing awaited here; GIS loads at page load (script tag in the page). If the pop-up is still blocked or closes at once,
+// a "Continue with Google" button retries from its own tap (Site__Template__Health-Check 28861a2; AgileCell__Platform__Google
+// docs/briefs/2026-12-13-safari-sign-in.md). G17 v0.7.0 has no err.reason yet, so its message is matched.
+export const popupProblem = (e) => /popup_failed_to_open|popup_closed|popup/i.test(String(e?.message || ''));
 async function signIn() {
   if (busy) return;
-  busy = true; status('Signing in…');
+  busy = true;
+  $('retry').hidden = true;
+  status('Signing in…');
   try {
     session ??= makeSession();
     await session.grant(['appdata', 'file']);
@@ -52,7 +59,12 @@ async function signIn() {
     await refresh();
     status('');
   } catch (e) {
-    status(explain(e), 'error');
+    if (popupProblem(e)) {
+      status('Your browser stopped Google\'s sign-in window. Choose Continue with Google to try again.', 'error');
+      $('retry').hidden = false; $('retry').focus();
+    } else if (/not loaded/i.test(String(e?.message))) {
+      status('Google\'s sign-in is still loading. Wait a moment and try again.', 'error');
+    } else status(explain(e), 'error');
   } finally { busy = false; }
 }
 
@@ -228,5 +240,6 @@ function init() {
     return;
   }
   $('signin-button').addEventListener('click', signIn);
+  $('retry').addEventListener('click', signIn);
 }
 init();
