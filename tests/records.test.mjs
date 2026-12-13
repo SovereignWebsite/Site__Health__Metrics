@@ -38,3 +38,10 @@ test('sizes', () => {
   assert.equal(size(3 * 1024 ** 3), '3.0 GB');
   assert.equal(size(null), '');
 });
+
+test('only https Drive and Docs links become hrefs', async () => {
+  const { driveLink } = await import('../site/js/records.mjs');
+  assert.equal(driveLink('https://drive.google.com/file/d/abc/view'), 'https://drive.google.com/file/d/abc/view');
+  assert.equal(driveLink('https://docs.google.com/spreadsheets/d/x/edit'), 'https://docs.google.com/spreadsheets/d/x/edit');
+  for (const bad of ['javascript:alert(1)', 'http://drive.google.com/x', 'https://drive.google.com.example.org/x', 'https://example.org/', '', undefined]) assert.equal(driveLink(bad), null, String(bad));
+});

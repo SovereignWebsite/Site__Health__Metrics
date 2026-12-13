@@ -59,3 +59,8 @@ export function size(bytes) {
   while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
   return `${v < 10 ? v.toFixed(1) : Math.round(v)} ${u[i]}`;
 }
+
+// Only https links to Google Drive or Docs become hrefs (cl-1.google.dev gen 4, review of 7551283, N1).
+export function driveLink(url) {
+  try { const u = new URL(url); return u.protocol === 'https:' && ['drive.google.com', 'docs.google.com'].includes(u.hostname) ? u.href : null; } catch { return null; }
+}

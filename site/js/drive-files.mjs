@@ -144,6 +144,7 @@ export function createMetricsDrive(session, { now = () => new Date(), sleep = (m
           tries = 0; onProgress(next, size);
           continue;
         }
+        if (res.status === 404 || res.status === 410) throw new MetricsError('The upload address expired. Add the file again.', { code: 'google', status: res.status });
         if (res.status < 500 && res.status !== 429) await ok(res, 'upload');
         throw new MetricsError(`Drive answered ${res.status}`, { code: 'retry', status: res.status });
       } catch (e) {
@@ -204,16 +205,36 @@ export function createMetricsDrive(session, { now = () => new Date(), sleep = (m
     return body.filter((r) => r[0]).map((r) => Object.fromEntries(head.map((h, i) => [h, String(r[i] ?? '')])));
   }
 
-  async function deleteRow(rowId) {
+  // One delete at a time, in this tab (a promise chain) and across this browser's tabs (Web Locks, where there are
+  // any): finding a row by its id and deleting it by index must not interleave, or a second delete would remove the
+  // row that shifted into the index (cl-1.google.dev gen 4, review of 7551283, M1).
+  let queue = Promise.resolve();
+  const serial = (fn) => {
+    const locks = globalThis.navigator?.locks;
+    const run = () => (locks ? locks.request('health-metrics-sheet', fn) : fn());
+    const p = queue.then(run, run);
+    queue = p.catch(() => {});
+    return p;
+  };
+  const columnA = async (sheetId) => ((await (await ok(await f(`${SHEETS}/${encodeURIComponent(sheetId)}/values/data!A:A`), 'find the row')).json()).values ?? []).map((r) => r[0] ?? '');
+
+  function deleteRow(rowId) {
     const { sheetId } = need();
-    const col = await (await ok(await f(`${SHEETS}/${encodeURIComponent(sheetId)}/values/data!A:A`), 'find the row')).json();
-    const index = (col.values ?? []).findIndex((r) => r[0] === rowId);
-    if (index < 1) return false;
-    const meta = await (await ok(await f(`${SHEETS}/${encodeURIComponent(sheetId)}?fields=sheets.properties`), 'read the sheet')).json();
-    const tab = meta.sheets?.find((s) => s.properties?.title === 'data')?.properties?.sheetId;
-    if (tab === undefined) throw new MetricsError('The details sheet has no "data" tab.', { code: 'sheet' });
-    await ok(await f(`${SHEETS}/${encodeURIComponent(sheetId)}:batchUpdate`, { method: 'POST', headers: json, body: JSON.stringify({ requests: [{ deleteDimension: { range: { sheetId: tab, dimension: 'ROWS', startIndex: index, endIndex: index + 1 } } }] }) }), 'remove the row');
-    return true;
+    return serial(async () => {
+      const before = await columnA(sheetId);
+      const index = before.indexOf(rowId);
+      if (index < 1) return false;
+      const meta = await (await ok(await f(`${SHEETS}/${encodeURIComponent(sheetId)}?fields=sheets.properties`), 'read the sheet')).json();
+      const tab = meta.sheets?.find((s) => s.properties?.title === 'data')?.properties?.sheetId;
+      if (tab === undefined) throw new MetricsError('The details sheet has no "data" tab.', { code: 'sheet' });
+      await ok(await f(`${SHEETS}/${encodeURIComponent(sheetId)}:batchUpdate`, { method: 'POST', headers: json, body: JSON.stringify({ requests: [{ deleteDimension: { range: { sheetId: tab, dimension: 'ROWS', startIndex: index, endIndex: index + 1 } } }] }) }), 'remove the row');
+      const after = await columnA(sheetId);
+      const expected = before.filter((_, i) => i !== index);
+      if (after.length !== expected.length || after.some((v, i) => v !== expected[i])) {
+        throw new MetricsError('Your details sheet changed while a row was being removed. Refresh and check the list; if a record you kept is missing, restore it from the sheet\'s version history in Drive.', { code: 'sheet_changed' });
+      }
+      return true;
+    });
   }
   async function trash(fileId) {
     await ok(await f(`${DRIVE}/${encodeURIComponent(checkId(fileId, 'file'))}?fields=id`, { method: 'PATCH', headers: json, body: JSON.stringify({ trashed: true }) }), 'move the file to the trash');

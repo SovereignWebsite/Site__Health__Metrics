@@ -147,3 +147,40 @@ test('details are checked; formulas stay text', async () => {
   assert.equal(g.sheets.get(s.sheetId).tabs[0].rows[1][6], '=IMPORTXML("https://example.org","//a")');
   assert.ok(g.log.filter((l) => l.path.includes(':append')).length >= 1);
 });
+
+test('two deletes started together remove exactly their own rows (M1)', async () => {
+  const { drive } = await signedIn();
+  await drive.setup();
+  for (const t of ['A', 'B', 'C', 'D']) await drive.add({ ...input, title: t });
+  const rows = (await drive.list()).rows;
+  const id = (t) => rows.find((r) => r.title === t)._row;
+  await Promise.all([drive.remove({ rowId: id('A') }), drive.remove({ rowId: id('B') })]);
+  assert.deepEqual((await drive.list()).rows.map((r) => r.title), ['C', 'D']);
+});
+
+test('a sheet changed by someone else during a delete is reported, not hidden', async () => {
+  const { g, drive } = await signedIn();
+  const s = await drive.setup();
+  for (const t of ['A', 'B']) await drive.add({ ...input, title: t });
+  const rows = (await drive.list()).rows;
+  const tab = g.sheets.get(s.sheetId).tabs[0];
+  // Another writer appends a row between the delete and the re-read.
+  const origSplice = tab.rows.splice.bind(tab.rows);
+  tab.rows.splice = (...a) => { const r = origSplice(...a); tab.rows.push(['intruder', '2026-12-12', 'other', 'X']); return r; };
+  await assert.rejects(drive.remove({ rowId: rows[0]._row }), { code: 'sheet_changed' });
+});
+
+test('an expired upload address gives a plain message', async () => {
+  const { g, drive } = await signedIn();
+  await drive.setup();
+  const realFetch = g.fetch;
+  let started = false;
+  const session2 = createSession({ clientId: 'test-client', account: 'verified', env: { gis: g.gis, fetch: async (url, init) => {
+    if (String(url).includes('upload_id=') && init?.method === 'PUT') { if (!started) { started = true; return new Response(JSON.stringify({ error: { message: 'gone' } }), { status: 404 }); } }
+    return realFetch(url, init);
+  } } });
+  await session2.grant(['appdata', 'file']);
+  const d2 = createMetricsDrive(session2, { sleep: async () => {} });
+  await d2.setup();
+  await assert.rejects(d2.add(input, { file: file(10) }), { message: 'The upload address expired. Add the file again.' });
+});

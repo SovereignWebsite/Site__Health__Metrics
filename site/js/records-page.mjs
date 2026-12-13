@@ -4,7 +4,7 @@
 import { createSession } from '../vendor/health-check/40f60a0/vendor/g17/v0.7.0/index.mjs';
 import { createMetricsDrive, TYPES, MetricsError } from './drive-files.mjs';
 import { createFakeGoogle } from './fake-google.mjs';
-import { join, filter, byMonth, size, sort } from './records.mjs';
+import { join, filter, byMonth, size, sort, driveLink } from './records.mjs';
 import { config } from './config.js';
 
 const $ = (id) => document.getElementById(id);
@@ -88,11 +88,12 @@ function openButton(r) {
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     } });
   }
-  return el('a', { class: 'button secondary', href: r.file.webViewLink, target: '_blank', rel: 'noopener noreferrer', text: 'Open in Drive' });
+  const href = driveLink(r.file.webViewLink);
+  return href ? el('a', { class: 'button secondary', href, target: '_blank', rel: 'noopener noreferrer', text: 'Open in Drive' }) : null;
 }
 function downloadLink(r) {
-  if (demo || !r.file?.webContentLink) return null;
-  return el('a', { class: 'button quiet', href: r.file.webContentLink, target: '_blank', rel: 'noopener noreferrer', text: 'Download' });
+  const href = demo ? null : driveLink(r.file?.webContentLink);
+  return href ? el('a', { class: 'button quiet', href, target: '_blank', rel: 'noopener noreferrer', text: 'Download' }) : null;
 }
 
 function recordItem(r) {
@@ -170,13 +171,21 @@ async function add(ev) {
 
 async function remove(r) {
   const what = r.file ? `Move "${r.title}" to your Drive trash and remove its details? You can restore the file from your Drive trash for 30 days.` : `Remove "${r.title}"?`;
-  if (!window.confirm(what)) return;
+  if (busy || !window.confirm(what)) return;
+  busy = true;
+  for (const b of document.querySelectorAll('.record .danger')) b.disabled = true;
   status('Deleting…');
   try {
     await drive.remove({ rowId: r.id, fileId: r.file ? r.file.id : '' });
     await refresh();
     status(r.file ? 'Moved to your Drive trash, and its details removed.' : 'Removed.', 'ok');
-  } catch (e) { status(explain(e), 'error'); }
+  } catch (e) {
+    status(explain(e), 'error');
+    await refresh().catch(() => {});
+  } finally {
+    busy = false;
+    for (const b of document.querySelectorAll('.record .danger')) b.disabled = false;
+  }
 }
 
 async function seedDemo() {
