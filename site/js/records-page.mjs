@@ -60,7 +60,7 @@ async function signIn() {
     status('');
   } catch (e) {
     if (popupProblem(e)) {
-      status('Your browser stopped Google\'s sign-in window. Choose Continue with Google to try again.', 'error');
+      status('Sign-in did not finish. Choose Continue with Google to try again.', 'error');
       $('retry').hidden = false; $('retry').focus();
     } else if (/not loaded/i.test(String(e?.message))) {
       status('Google\'s sign-in is still loading. Wait a moment and try again.', 'error');
