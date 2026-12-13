@@ -1,0 +1,53 @@
+/* Health metrics: this site's own layer on top of the health-check template's CSS (vendor/health-check/40f60a0,
+   copied unchanged). Only what the template has no class for. */
+.mast .brand svg { color:var(--sea) }
+.notice-line { color:var(--muted) }
+.foot-sponsors { width:min(75rem,100% - 2 * var(--gutter)); margin:1.5rem auto 0; padding-top:1rem; border-top:1px solid var(--line); font-size:.85rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:.25rem 1.5rem }
+.foot-sponsors a { min-height:1.5rem }
+
+/* The records page */
+.app { padding-block:clamp(1rem,3vw,2rem) clamp(2.5rem,6vw,4rem) }
+.app h1 { margin:.3rem 0 .6rem; font:500 clamp(2rem,4vw,3rem)/1.08 Georgia,"Times New Roman",serif; letter-spacing:-.04em; color:var(--deep) }
+.app .eyebrow { margin:0 }
+.who { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; margin:0 0 1.25rem; color:var(--muted); font-size:.95rem }
+.who strong { color:var(--ink) }
+.card { background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:clamp(1rem,3vw,1.6rem); margin:0 0 1.25rem }
+.card h2 { margin-top:0 }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(13rem,1fr)); gap:.9rem 1.2rem }
+.grid .wide { grid-column:1 / -1 }
+.field label, .field .label { display:block; font-weight:600; margin-bottom:.3rem; color:var(--deep) }
+.field input, .field select, .field textarea { width:100% }
+.field .hint { margin:.25rem 0 0; font-size:.85rem; color:var(--muted) }
+.upload-progress { display:flex; align-items:center; gap:.8rem; margin-top:.8rem }
+.upload-progress progress { flex:1 }
+.upload-progress[hidden] { display:none }
+.filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(10rem,1fr)); gap:.75rem 1rem; align-items:end }
+.views { display:flex; gap:.5rem; margin:1rem 0 }
+.views button[aria-pressed=true], .views button[aria-pressed=true]:enabled:hover { background:var(--deep); color:#fff }
+.count { color:var(--muted); font-size:.9rem; margin:.5rem 0 }
+.records { list-style:none; margin:0; padding:0; display:grid; gap:.75rem }
+.record { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:.4rem 1rem; align-items:start; background:#fff; border:1px solid var(--line); border-radius:1rem; padding:1rem 1.1rem }
+.record .icon { display:grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:.8rem; background:#ddf1ea; color:#126251; font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em }
+.record h3 { margin:0; font-size:1.05rem; color:var(--deep) }
+.record .meta { margin:.15rem 0 0; color:var(--muted); font-size:.88rem }
+.record .value { font-weight:650; color:var(--ink) }
+.record .notes { margin:.45rem 0 0; white-space:pre-wrap; font-size:.95rem }
+.record .acts { display:flex; flex-wrap:wrap; gap:.4rem; justify-content:flex-end }
+.record .acts a, .record .acts button { font-size:.88rem; min-height:2.5rem; padding:.4rem .8rem }
+.record .missing { color:var(--danger); font-size:.88rem; margin:.3rem 0 0 }
+.month { margin:1.6rem 0 .6rem; font-size:1.1rem; color:var(--deep); border-bottom:1px solid var(--line); padding-bottom:.3rem }
+.timeline .records { border-left:3px solid #ddf1ea; padding-left:1rem }
+.empty { color:var(--muted); padding:1.5rem 0 }
+.demo-flag { display:inline-block; padding:.15rem .55rem; border-radius:.45rem; background:#fff5e7; color:#753611; border:1px solid #f1d1af; font-size:.8rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase }
+[hidden] { display:none !important }
+@media (max-width:40rem) {
+  .record { grid-template-columns:auto minmax(0,1fr) }
+  .record .acts { grid-column:1 / -1; justify-content:flex-start }
+}
+/* A link that acts as a button, drawn like the template's buttons. */
+a.button { display:inline-flex; align-items:center; min-height:2.875rem; padding:.7rem 1.25rem; border:1px solid transparent; border-radius:.65rem; font-size:.97rem; font-weight:650; line-height:1.35; text-decoration:none; color:#fff; background:var(--sea) }
+a.button.secondary { background:transparent; color:var(--sea); border-color:var(--sea) }
+a.button.quiet { background:transparent; color:var(--sea); text-decoration:underline }
+a.button.secondary:hover, a.button.quiet:hover { background:#e1f4eb }
+.field { margin:0 }
+#status.ok { background:#e1f3e9; border-color:#bfdfcf; color:#194942 }

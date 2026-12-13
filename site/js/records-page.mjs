@@ -1,0 +1,223 @@
+// The records page: sign in, add files and records, see them as a list or a timeline, filter, open, delete.
+// Everything goes to the person's own Google Drive (drive-files.mjs), or, in the demo (?demo=1), to an in-memory
+// twin (fake-google.mjs) filled with fictional records. Text from Drive is only ever set with textContent.
+import { createSession } from '../vendor/health-check/40f60a0/vendor/g17/v0.7.0/index.mjs';
+import { createMetricsDrive, TYPES, MetricsError } from './drive-files.mjs';
+import { createFakeGoogle } from './fake-google.mjs';
+import { join, filter, byMonth, size, sort } from './records.mjs';
+import { config } from './config.js';
+
+const $ = (id) => document.getElementById(id);
+const demo = new URLSearchParams(location.search).get('demo') === '1';
+const BIG = 2 * 1024 ** 3;
+let g = null, session = null, drive = null, data = { records: [], unlisted: [] }, view = 'list', busy = false, pending = null;
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'text') e.textContent = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k != null) e.append(k);
+  return e;
+}
+function status(msg, kind = '') {
+  const s = $('status');
+  s.className = kind;
+  s.textContent = msg;
+}
+const today = () => new Date().toISOString().slice(0, 10);
+const explain = (e) => (e instanceof MetricsError || e?.name === 'GoogleApiError' ? e.message : 'Something went wrong. Try again.');
+
+function makeSession() {
+  if (demo) {
+    g = createFakeGoogle();
+    return createSession({ clientId: 'demo', account: 'verified', env: { gis: g.gis, fetch: g.fetch } });
+  }
+  return createSession({ clientId: config.clientId, account: 'verified' });
+}
+
+async function signIn() {
+  if (busy) return;
+  busy = true; status('Signing in…');
+  try {
+    session ??= makeSession();
+    await session.grant(['appdata', 'file']);
+    drive = createMetricsDrive(session);
+    status('Finding your Health metrics folder in Drive…');
+    await drive.setup();
+    if (demo && !data.records.length) await seedDemo();
+    $('signin').hidden = true; $('app').hidden = false;
+    $('who-email').textContent = session.email();
+    await refresh();
+    status('');
+  } catch (e) {
+    status(explain(e), 'error');
+  } finally { busy = false; }
+}
+
+async function signOut() {
+  await session?.signOut();
+  session = null; drive = null; data = { records: [], unlisted: [] };
+  if (demo) { location.replace('./?demo=1'); return; }
+  $('app').hidden = true; $('signin').hidden = false;
+  status('Signed out. Your files stay in your Drive.');
+}
+
+async function refresh() {
+  const { rows, files } = await drive.list();
+  data = join(rows, files);
+  render();
+}
+
+function filters() {
+  return { type: $('f-type').value, from: $('f-from').value, to: $('f-to').value, text: $('f-text').value };
+}
+
+function typeIcon(t) {
+  return { 'blood test': 'Lab', scan: 'Scan', video: 'Vid', image: 'Img', 'symptom note': 'Note', measurement: 'Num' }[t] ?? 'File';
+}
+
+function openButton(r) {
+  if (!r.file) return null;
+  if (demo) {
+    return el('button', { type: 'button', class: 'secondary', text: 'Open', onclick: () => {
+      const f = g.files.get(r.file.id);
+      const url = URL.createObjectURL(new Blob([f.data], { type: f.mimeType }));
+      window.open(url, '_blank', 'noopener');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } });
+  }
+  return el('a', { class: 'button secondary', href: r.file.webViewLink, target: '_blank', rel: 'noopener noreferrer', text: 'Open in Drive' });
+}
+function downloadLink(r) {
+  if (demo || !r.file?.webContentLink) return null;
+  return el('a', { class: 'button quiet', href: r.file.webContentLink, target: '_blank', rel: 'noopener noreferrer', text: 'Download' });
+}
+
+function recordItem(r) {
+  const meta = [r.date, r.type, r.fileName && `${r.fileName}${r.size != null ? `, ${size(r.size)}` : ''}`].filter(Boolean).join(' · ');
+  return el('li', { class: 'record' },
+    el('span', { class: 'icon', 'aria-hidden': 'true', text: typeIcon(r.type) }),
+    el('div', {},
+      el('h3', { text: r.title }),
+      el('p', { class: 'meta', text: meta }),
+      r.value ? el('p', { class: 'meta' }, el('span', { class: 'value', text: `${r.value}${r.unit ? ` ${r.unit}` : ''}` })) : null,
+      r.notes ? el('p', { class: 'notes', text: r.notes }) : null,
+      r.fileMissing ? el('p', { class: 'missing', text: 'The file is no longer in your Health metrics folder (it may be in your Drive trash).' }) : null),
+    el('div', { class: 'acts' }, openButton(r), downloadLink(r),
+      el('button', { type: 'button', class: 'danger', text: 'Delete', 'aria-label': `Delete ${r.title}`, onclick: () => remove(r) })));
+}
+
+function render() {
+  const shown = filter(data.records, filters());
+  $('count').textContent = `${shown.length} of ${data.records.length} ${data.records.length === 1 ? 'record' : 'records'}`;
+  const out = $('records');
+  out.replaceChildren();
+  out.className = view === 'timeline' ? 'timeline' : '';
+  if (!shown.length) out.append(el('p', { class: 'empty', text: data.records.length ? 'Nothing matches these filters.' : 'Nothing here yet. Add your first file or record above.' }));
+  else if (view === 'timeline') for (const m of byMonth(shown)) out.append(el('h3', { class: 'month', text: m.label }), el('ul', { class: 'records' }, m.records.map(recordItem)));
+  else out.append(el('ul', { class: 'records' }, sort(shown).map(recordItem)));
+  for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+  const un = $('unlisted');
+  un.hidden = !data.unlisted.length;
+  $('unlisted-list').replaceChildren(...data.unlisted.map((f) => el('li', { class: 'record' },
+    el('span', { class: 'icon', 'aria-hidden': 'true', text: 'File' }),
+    el('div', {}, el('h3', { text: f.name }), el('p', { class: 'meta', text: [f.createdTime?.slice(0, 10), f.size != null && size(Number(f.size))].filter(Boolean).join(' · ') })),
+    el('div', { class: 'acts' }, el('button', { type: 'button', class: 'secondary', text: 'Add details', onclick: () => giveDetails(f) })))));
+}
+
+function giveDetails(f) {
+  pending = f;
+  $('a-file').value = ''; $('a-file').disabled = true;
+  $('a-existing').hidden = false;
+  $('a-existing-name').textContent = f.name;
+  $('a-title').value ||= f.name;
+  $('add').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('a-title').focus();
+}
+function clearExisting() {
+  pending = null; $('a-file').disabled = false; $('a-existing').hidden = true;
+}
+
+async function add(ev) {
+  ev.preventDefault();
+  if (busy) return;
+  const file = $('a-file').files?.[0] ?? null;
+  const input = { date: $('a-date').value, type: $('a-type').value, title: $('a-title').value, value: $('a-value').value, unit: $('a-unit').value, notes: $('a-notes').value };
+  const ctrl = new AbortController();
+  busy = true; $('a-save').disabled = true;
+  const prog = $('a-progress');
+  if (file) {
+    prog.hidden = false; $('a-bar').value = 0; $('a-bar').max = Math.max(1, file.size);
+    $('a-cancel').onclick = () => ctrl.abort();
+  }
+  status(file ? `Uploading ${file.name} to your Drive…${file.size > BIG ? ' Keep this tab open until it finishes.' : ''}` : 'Saving…');
+  try {
+    await drive.add(input, { file, existingFile: pending, signal: ctrl.signal, onProgress: (n, t) => {
+      $('a-bar').value = n; $('a-pct').textContent = `${t ? Math.floor((n / t) * 100) : 100}%`;
+    } });
+    $('add-form').reset(); $('a-date').value = today(); clearExisting();
+    await refresh();
+    status('Saved to your Drive.', 'ok');
+  } catch (e) {
+    status(explain(e), 'error');
+    if (e?.code && ['date', 'type', 'title'].includes(e.code)) $(`a-${e.code}`).focus();
+  } finally {
+    busy = false; $('a-save').disabled = false; prog.hidden = true;
+  }
+}
+
+async function remove(r) {
+  const what = r.file ? `Move "${r.title}" to your Drive trash and remove its details? You can restore the file from your Drive trash for 30 days.` : `Remove "${r.title}"?`;
+  if (!window.confirm(what)) return;
+  status('Deleting…');
+  try {
+    await drive.remove({ rowId: r.id, fileId: r.file ? r.file.id : '' });
+    await refresh();
+    status(r.file ? 'Moved to your Drive trash, and its details removed.' : 'Removed.', 'ok');
+  } catch (e) { status(explain(e), 'error'); }
+}
+
+async function seedDemo() {
+  const txt = (name, body, type) => new File([body], name, { type });
+  const samples = [
+    [{ date: '2026-10-14', type: 'blood test', title: 'Example blood test', notes: 'Fictional example: a lab report would go here.' }, txt('example-blood-test.txt', 'Fictional example blood test. Not real data.\n', 'text/plain')],
+    [{ date: '2026-11-03', type: 'video', title: 'Example knee video', notes: 'Fictional: walking up the stairs.' }, txt('example-knee-video.txt', 'A fictional stand-in for a video file.\n', 'text/plain')],
+    [{ date: '2026-11-20', type: 'measurement', title: 'Weight', value: '72', unit: 'kg' }, null],
+    [{ date: '2026-12-02', type: 'symptom note', title: 'Example symptom note', notes: 'Fictional: knee stiff in the morning, easier after a walk.' }, null],
+  ];
+  for (const [d, f] of samples) await drive.add(d, { file: f });
+}
+
+function init() {
+  const types = TYPES.map((t) => el('option', { value: t, text: t[0].toUpperCase() + t.slice(1) }));
+  $('a-type').replaceChildren(...types.map((o) => o.cloneNode(true)));
+  $('f-type').replaceChildren(el('option', { value: '', text: 'All types' }), ...types);
+  $('a-date').value = today();
+  $('a-file').addEventListener('change', () => {
+    const f = $('a-file').files?.[0];
+    $('a-big').hidden = !(f && f.size > BIG);
+    if (f && !$('a-title').value) $('a-title').value = f.name.replace(/\.[^.]+$/, '');
+    if (f && f.type.startsWith('video/')) $('a-type').value = 'video';
+    else if (f && f.type.startsWith('image/')) $('a-type').value = 'image';
+  });
+  $('a-existing-clear').addEventListener('click', clearExisting);
+  $('add-form').addEventListener('submit', add);
+  for (const id of ['f-type', 'f-from', 'f-to', 'f-text']) $(id).addEventListener('input', render);
+  $('f-clear').addEventListener('click', () => { for (const id of ['f-type', 'f-from', 'f-to', 'f-text']) $(id).value = ''; render(); });
+  for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => { view = b.dataset.view; render(); });
+  $('signout').addEventListener('click', signOut);
+  $('refresh').addEventListener('click', () => refresh().then(() => status('Up to date.', 'ok'), (e) => status(explain(e), 'error')));
+  document.documentElement.dataset.mode = demo ? 'demo' : 'google';
+  for (const e of document.querySelectorAll('[data-demo]')) e.hidden = !demo;
+  for (const e of document.querySelectorAll('[data-google]')) e.hidden = demo;
+  if (demo) { signIn(); return; }
+  if (!config.clientId) {
+    $('signin-button').disabled = true;
+    $('not-on').hidden = false;
+    return;
+  }
+  $('signin-button').addEventListener('click', signIn);
+}
+init();
