@@ -51,3 +51,9 @@ a.button.quiet { background:transparent; color:var(--sea); text-decoration:under
 a.button.secondary:hover, a.button.quiet:hover { background:#e1f4eb }
 .field { margin:0 }
 #status.ok { background:#e1f3e9; border-color:#bfdfcf; color:#194942 }
+/* The health family bar (AgileCell__Service__Health family.md): same sites, order and labels on every family site.
+   Interim markup until cl-1.health.site's reference lands in Site__Health; then copied from there. */
+.family-bar { display:flex; flex-wrap:wrap; gap:.15rem 1.25rem; justify-content:center; padding:.35rem var(--gutter); background:var(--deep); font-size:.85rem }
+.family-bar a { display:inline-flex; align-items:center; min-height:2rem; color:#d7ece6; text-decoration:none; font-weight:600 }
+.family-bar a:hover, .family-bar a:focus-visible { color:#fff; text-decoration:underline }
+.family-bar a[aria-current=page] { color:#fff; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.35em }

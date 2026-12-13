@@ -183,7 +183,8 @@ async function add(ev) {
 
 async function remove(r) {
   const what = r.file ? `Move "${r.title}" to your Drive trash and remove its details? You can restore the file from your Drive trash for 30 days.` : `Remove "${r.title}"?`;
-  if (busy || !window.confirm(what)) return;
+  if (busy) { status('Wait until the current upload or delete finishes, then try again.'); return; }
+  if (!window.confirm(what)) return;
   busy = true;
   for (const b of document.querySelectorAll('.record .danger')) b.disabled = true;
   status('Deleting…');
