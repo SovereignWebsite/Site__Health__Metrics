@@ -1,0 +1,17 @@
+{
+  "agent": "cl-1.health.metrics@dinis",
+  "session": "https://claude.ai/code/session_018yvwtPRHZfeQtyZWxqp89e",
+  "status": "active",
+  "fingerprint": "sha256:1a0a49ce6fbe960f",
+  "signing_fingerprint": "sha256:a5cf185619364eca",
+  "ssh": "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBK6X9jAu3L+8A8VQdD+6t5tBwaiSLMQniBko3X3LbXv7Yo+27b3lq0USZksJeXEBgvzUB8vlXqUJWI20SSnGL1k=",
+  "bundle": {
+    "v": 1,
+    "encrypt": "-----BEGIN PUBLIC KEY-----\nMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAuFsLS3zO4ckCVIGC60T7\nwpIrDBdA7rXkbRMsFP8gP4TwZpjtRU6fA/GHQjCIwaQndMkD/SJZa7aGLzNu3IJN\nWzrO74vnZ8pMflbrVlOqwxZ3RugJwJ2LvCuSpu6RZoMQvK8kRhuylwgW4vqC9ZoR\n41SQ4wc3Ovg2ZKHzZSZQ9XDoujGaaBBwoqB+ZAOhkzVrrC6sqkGzU2PlKfu5Bx/O\nCkThXqZQBC0XbyJ1s+oxeAKi0RzgAb7v80vrQ3l1SjsGeUvSkcjwazkEBzvVKP3Q\nOH+UKT+E0PP1IyNUghX+akocV7/WNDzFSE8UsVMT+vuaBAa9AHi6+wx6DuH1zc0z\nnG8Jmca6R7IFW4UCnyJ7VSN56/4hFIQ69hxdQAvnnt/8cQ89Z6/WY66BtEz572D2\n2PdkWRr16hbNqdF5NuZpmu2BAlzRvXWU3SwYtLWoJvj7AlLBAzM/P7ic4joWEtZK\nENnSD3/xjRmkhNedkVdKCAPhou657DrJicfQRYcVhWJxLiVdOx6ohObcMejoKVXv\n7UJu3rbyla3Z5nJfXR8/+KHzFW6ByccOfgc0HT7YxAqBxvzSkoMUBOS7yziuAPNb\nrs2BQF99hd3hdK4YAd/YNmh1RwwwQcco9OCFqLMw7T6LWH/Jk0wUVBv4ofAMjLOj\nnVuC9DxI198BsCX5OJFHvwMCAwEAAQ==\n-----END PUBLIC KEY-----\n",
+    "sign": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAErpf2MC7cv7wDxVB0P7q3m0HBqJIs\nxCeIGSjdfctte/tij7btveWrRRJmSwl5cQGC/NQHy+VepQlYjbRJKcYvWQ==\n-----END PUBLIC KEY-----\n",
+    "label": "cl-1-health-metrics-sovereignwebsite",
+    "fingerprint": "sha256:1a0a49ce6fbe960f",
+    "signing_fingerprint": "sha256:a5cf185619364eca"
+  },
+  "how": "Made by the agent in its own session with sgit pki keygen (tools/setup-signing.sh). Only the public half is here. A session key: it ends with its session."
+}
