@@ -2,12 +2,14 @@
 // its layout. Fictional data only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { measureSeries, layout } from '../site/js/measure-chart.mjs';
+import { measureSeries, layout, MAX_TICKS } from '../site/js/measure-chart.mjs';
+
+const seriesOf = (rs) => measureSeries(rs).series;
 
 const rec = (date, title, value, unit, type = 'measurement') => ({ date, type, title, value, unit });
 
 test('series: only catalogue Measurement records with a number, per measure, oldest first, on their own day', () => {
-  const s = measureSeries([
+  const s = seriesOf([
     rec('2026-12-01', 'Weight', '72.4', 'kg'),
     rec('2026-11-20', 'Weight', '73', 'kg'),
     rec('2026-12-02', 'Steps', '8,400', 'steps a day'),
@@ -22,13 +24,13 @@ test('series: only catalogue Measurement records with a number, per measure, old
 });
 
 test('series: two readings on one day both count', () => {
-  const s = measureSeries([rec('2026-12-01', 'Weight', '72', 'kg'), rec('2026-12-01', 'Weight', '71.8', 'kg')]);
+  const s = seriesOf([rec('2026-12-01', 'Weight', '72', 'kg'), rec('2026-12-01', 'Weight', '71.8', 'kg')]);
   assert.equal(s.get('weight_kg').length, 2);
 });
 
 test('series: nothing to draw from no measurements', () => {
-  assert.equal(measureSeries([]).size, 0);
-  assert.equal(measureSeries([rec('2026-12-01', 'Example note', '', '', 'symptom note')]).size, 0);
+  assert.equal(seriesOf([]).size, 0);
+  assert.equal(seriesOf([rec('2026-12-01', 'Example note', '', '', 'symptom note')]).size, 0);
 });
 
 test('layout: inside the box, oldest left, highest top, ticks labelled; one point is centred', () => {
@@ -54,8 +56,46 @@ test('layout: a narrow chart asks for fewer date labels', () => {
 });
 
 test('layout: the path holds only numbers and M/L, whatever the records say', () => {
-  const s = measureSeries([rec('2026-12-01', 'Weight', '72', 'kg'), rec('2026-12-02', 'Weight', '"/><script>', 'kg'), rec('2026-12-03', 'Weight', '74', 'kg')]);
+  const s = seriesOf([rec('2026-12-01', 'Weight', '72', 'kg'), rec('2026-12-02', 'Weight', '"/><script>', 'kg'), rec('2026-12-03', 'Weight', '74', 'kg')]);
   const L = layout(s.get('weight_kg'));
   assert.match(L.path, /^[ML\d. ]+$/);
   for (const t of [...L.xTicks, ...L.yTicks]) assert.match(t.label, /^[\d.\-]+$/);
+});
+
+// Review HM8 to HM10 (cl-1.google.dev gen 6, Site__Agent__Dev 8f7c4d7): layout() must always return, quickly.
+const timed = (fn, ms = 500) => { const t0 = performance.now(); const r = fn(); assert.ok(performance.now() - t0 < ms, 'returned in time'); return r; };
+const at = (i) => new Date(Date.UTC(2026, 0, 1 + i, 12)).toISOString();
+const pts = (...values) => values.map((value, i) => ({ at: at(i), day: `d${i}`, value }));
+
+test('HM8: huge and nearly equal huge values end, with a bounded axis', () => {
+  for (const vs of [[1e17, 1e17 + 16], [1e17, 1e17], [1e300, 1.0000001e300], [Number.MAX_VALUE, Number.MAX_VALUE / 2], [-1e17, -1e17 + 16], [0.1, 0.1 + 1e-17], [5e-324, 1e-323]]) {
+    const L = timed(() => layout(pts(...vs)));
+    assert.ok(L.yTicks.length >= 1 && L.yTicks.length <= MAX_TICKS + 1, JSON.stringify(vs));
+    for (const d of L.dots) assert.ok(Number.isFinite(d.x) && Number.isFinite(d.y) && d.y >= 12 && d.y <= 212, JSON.stringify(vs));
+    for (const t of L.yTicks) { assert.ok(Number.isFinite(t.y), JSON.stringify(vs)); assert.notEqual(t.label, 'Infinity'); }
+  }
+});
+
+test('HM8: an ordinary range still gets nice ticks', () => {
+  const L = layout(pts(72.4, 73));
+  assert.deepEqual(L.yTicks.map((t) => t.label), ['72.4', '72.6', '72.8', '73']);
+});
+
+test('HM9: values outside the catalogue range are left out of the chart and counted', () => {
+  const { series, skipped } = measureSeries([
+    rec('2026-12-01', 'Steps', '8000', 'steps a day'), rec('2026-12-02', 'Steps', '999999', 'steps a day'),
+    rec('2026-12-03', 'Steps', '100000000000000000', 'steps a day'), rec('2026-12-04', 'Steps', '-5', 'steps a day'),
+    rec('2026-12-05', 'Weight', '5', 'kg'),
+  ]);
+  assert.deepEqual(series.get('steps_per_day').map((p) => p.value), [8000]);
+  assert.equal(skipped.get('steps_per_day'), 3);
+  assert.equal(series.has('weight_kg'), false);
+  assert.equal(skipped.get('weight_kg'), 1);
+});
+
+test('HM10: 250,000 points lay out without a RangeError', () => {
+  const many = Array.from({ length: 250000 }, (_, i) => ({ at: new Date(Date.UTC(2000, 0, 1) + i * 3600000).toISOString(), day: 'd', value: 60 + (i % 100) / 10 }));
+  const L = timed(() => layout(many), 5000);
+  assert.equal(L.dots.length, 250000);
+  assert.equal(L.min, 60); assert.equal(L.max, 69.9);
 });

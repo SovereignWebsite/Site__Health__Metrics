@@ -207,7 +207,7 @@ function svg(tag, attrs = {}, text) {
 }
 function drawChart() {
   const { from, to } = filters();
-  const series = measureSeries(filter(data.records, { from, to }));
+  const { series, skipped } = measureSeries(filter(data.records, { from, to }));
   const card = $('chart'), pick = $('c-measure');
   card.hidden = !series.size;
   if (!series.size) return;
@@ -232,8 +232,10 @@ function drawChart() {
   }
   $('c-svg').replaceChildren(...g);
   const first = points[0], last = points[points.length - 1];
+  const out = skipped.get(chosen) ?? 0;
   $('c-caption').textContent = `${m.label}: ${points.length} ${points.length === 1 ? 'reading' : 'readings'}`
-    + (points.length > 1 ? ` from ${first.day} to ${last.day}, between ${L.min} and ${L.max} ${m.unit}; latest ${last.value} ${m.unit}.` : ` on ${first.day}: ${first.value} ${m.unit}.`);
+    + (points.length > 1 ? ` from ${first.day} to ${last.day}, between ${L.min} and ${L.max} ${m.unit}; latest ${last.value} ${m.unit}.` : ` on ${first.day}: ${first.value} ${m.unit}.`)
+    + (out ? ` ${out} outside ${m.min} to ${m.max} ${m.unit} ${out === 1 ? 'is' : 'are'} left out of the chart; check ${out === 1 ? 'it' : 'them'} in your records.` : '');
   $('c-unit').textContent = `${m.label} (${m.unit})`;
   $('c-rows').replaceChildren(...[...points].reverse().map((p) => el('tr', {}, el('td', { text: p.day }), el('td', { text: String(p.value) }))));
 }
