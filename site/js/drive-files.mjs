@@ -119,6 +119,8 @@ export function createMetricsDrive(session, { now = () => new Date(), sleep = (m
    * upload(file, { rowId, onProgress, signal }) -> Drive file. Resumable, in CHUNK pieces; after a network error or a
    * 5xx it asks Drive how much arrived and carries on, up to MAX_TRIES in a row, with back-off.
    */
+  // Cancelling just stops sending: an unfinished resumable upload never becomes a file in Drive. (A DELETE on the
+  // upload address is refused by the browser, CORS, as the real-client check showed on 14 Dec 2026.)
   async function upload(file, { rowId, onProgress = () => {}, signal } = {}) {
     const { folderId } = need();
     const size = file.size, type = file.type || 'application/octet-stream';
@@ -133,7 +135,7 @@ export function createMetricsDrive(session, { now = () => new Date(), sleep = (m
     let next = 0, tries = 0;
     onProgress(0, size);
     for (;;) {
-      if (signal?.aborted) { await f(uri, { method: 'DELETE' }).catch(() => {}); throw new MetricsError('Upload cancelled.', { code: 'cancelled' }); }
+      if (signal?.aborted) { throw new MetricsError('Upload cancelled.', { code: 'cancelled' }); }
       const end = Math.min(next + CHUNK, size);
       try {
         const res = await f(uri, { method: 'PUT', signal, headers: { 'Content-Range': size === 0 ? 'bytes */0' : `bytes ${next}-${end - 1}/${size}` }, body: size === 0 ? undefined : file.slice(next, end) });
@@ -148,7 +150,7 @@ export function createMetricsDrive(session, { now = () => new Date(), sleep = (m
         if (res.status < 500 && res.status !== 429) await ok(res, 'upload');
         throw new MetricsError(`Drive answered ${res.status}`, { code: 'retry', status: res.status });
       } catch (e) {
-        if (signal?.aborted || e?.name === 'AbortError') { await f(uri, { method: 'DELETE' }).catch(() => {}); throw new MetricsError('Upload cancelled.', { code: 'cancelled' }); }
+        if (signal?.aborted || e?.name === 'AbortError') { throw new MetricsError('Upload cancelled.', { code: 'cancelled' }); }
         if (e instanceof MetricsError && e.code === 'google') throw e;
         if (++tries >= MAX_TRIES) throw new MetricsError(`The upload stopped after ${MAX_TRIES} tries. Check your connection and add the file again.`, { code: 'upload' });
         await sleep(Math.min(16000, 500 * 2 ** tries));
