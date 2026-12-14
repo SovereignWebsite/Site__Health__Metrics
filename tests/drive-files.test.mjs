@@ -1,7 +1,7 @@
 // The Drive and Sheets flow against the in-memory twin, through the real g17 session (vendored, unchanged).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createSession } from '../site/vendor/health-check/8646e94/vendor/g17/v0.8.0/index.mjs';
+import { createSession } from '../site/vendor/health-check/75fd07e/vendor/g17/v0.9.0/index.mjs';
 import { createFakeGoogle } from '../site/js/fake-google.mjs';
 import { createMetricsDrive, details, CHUNK, STATE_FILE } from '../site/js/drive-files.mjs';
 import { join } from '../site/js/records.mjs';
@@ -197,4 +197,23 @@ test('the upload check (Q1) passes on the twin and reports no token or upload ad
   assert.doesNotMatch(text, /fake-token|upload_id/);
   assert.ok([...g.files.values()].filter((f) => f.name === 'q1-upload-check-fictional.bin').every((f) => f.trashed));
   assert.equal([...g.sheets.values()][0].tabs[0].rows.length, 1);
+});
+
+test('stay signed in: a kept sign-in resumes after a reload and still reaches the folder and sheet', async () => {
+  const g = createFakeGoogle();
+  const storage = new Map(); const tabStorage = { getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: (k) => storage.delete(k) };
+  const keys = new Map(); const tabKeys = { get: async (n) => keys.get(n), put: async (n, p) => { keys.set(n, p); }, remove: async (n) => { keys.delete(n); }, delete: async (n) => { keys.delete(n); } };
+  const make = () => createSession({ clientId: 'test-client', account: 'verified', persist: 'tab', env: { gis: g.gis, fetch: g.fetch, tabStorage, tabKeys } });
+  const first = make();
+  await first.grant(['appdata', 'file']);
+  const s1 = await createMetricsDrive(first).setup();
+  assert.ok(storage.size >= 1, 'something kept in the tab');
+  assert.ok(![...storage.values()].some((v) => v.includes('fake-token')), 'the token is sealed, not in clear');
+  const reloaded = make();
+  const back = await reloaded.resume();
+  assert.equal(back?.email, 'demo.person@example.org');
+  assert.ok(reloaded.has('appdata') && reloaded.has('file'));
+  assert.deepEqual(await createMetricsDrive(reloaded).setup(), s1);
+  await reloaded.signOut();
+  assert.equal(await make().resume(), null);
 });

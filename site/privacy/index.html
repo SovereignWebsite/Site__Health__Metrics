@@ -23,10 +23,10 @@
 <meta name="twitter:description" content="What Health metrics stores, where, who can read it, and how to delete it.">
 <meta name="twitter:image" content="https://metrics.health.sovereignweb.site/assets/share/card-1200x630.jpg">
 <link rel="canonical" href="https://metrics.health.sovereignweb.site/privacy/">
-<link rel="stylesheet" href="../vendor/health-check/8646e94/assets/visit.css">
-<link rel="stylesheet" href="../vendor/health-check/8646e94/assets/home.css">
-<link rel="stylesheet" href="../vendor/health-check/8646e94/assets/landing.css">
-<link rel="stylesheet" href="../vendor/health-check/8646e94/assets/doc.css">
+<link rel="stylesheet" href="../vendor/health-check/75fd07e/assets/visit.css">
+<link rel="stylesheet" href="../vendor/health-check/75fd07e/assets/home.css">
+<link rel="stylesheet" href="../vendor/health-check/75fd07e/assets/landing.css">
+<link rel="stylesheet" href="../vendor/health-check/75fd07e/assets/doc.css">
 <link rel="stylesheet" href="../assets/metrics.css">
 <link rel="stylesheet" href="../assets/family.css">
 </head>
@@ -60,7 +60,16 @@
         <li>one small file in your Drive's hidden app data for this site, <code>health-metrics.json</code>, which holds only the identifiers of that folder and sheet, so the site finds them next time.</li>
       </ul>
       <p>Your files and the sheet are not encrypted by this site: they are readable by you, by anyone who can sign in to your Google account, by any app or person you share them with, and by Google, under your agreement with Google.</p>
-      <p>GitHub Pages serves these static pages. The site has no database, no analytics, no advertising and no cookies, and keeps nothing in your browser's storage. The access token Google gives the page stays in page memory and is gone when you close or reload the tab. The demo keeps its fictional records in page memory only. The records page loads Google's sign-in script from Google, which works under Google's own terms.</p>
+      <p>GitHub Pages serves these static pages. The site has no database, no analytics, no advertising and no cookies, and keeps none of your health data in your browser. The records page loads Google's sign-in script from Google, which works under Google's own terms.</p>
+
+      <h2 id="signed-in">Staying signed in</h2>
+      <p>So that a reload does not ask you to sign in again, the sign-in Google gives this site (an access token, the permissions it carries, when it expires and your email address) is kept, sealed, in the tab you signed in on, for up to an hour. It is held in that tab's session storage, sealed with a key that this browser makes and keeps in its own storage (IndexedDB) and that cannot be read out. It is gone when you close the tab, and the token itself lasts at most an hour. When the page reloads, the site checks with Google that it is still you before using it.</p>
+      <ul>
+        <li><strong>Sign out</strong> removes the kept sign-in from the tab and asks Google to withdraw the token.</li>
+        <li><strong>Closing the tab</strong> removes it from your browser, but does not withdraw the token at Google: it stays valid there until it expires, within the hour.</li>
+        <li>A copy of the tab (duplicating it, or a tab the browser restores) can carry it for the rest of that hour. Code running on this site's pages could use it too; the site allows only its own scripts and Google's sign-in script to run (a strict Content Security Policy). On a shared computer, sign out when you finish.</li>
+      </ul>
+      <p>The demo keeps nothing: its fictional records live in the page's memory only.</p>
 
       <h2 id="permissions">Google permissions</h2>
       <p>Sign-in asks once for <code>openid</code>, <code>email</code> and <code>profile</code> (who you are), <code>drive.file</code> (only the files this site creates, or that you open with it) and <code>drive.appdata</code> (the hidden app data for this site). The site cannot see the rest of your Drive.</p>

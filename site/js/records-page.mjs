@@ -1,7 +1,7 @@
 // The records page: sign in, add files and records, see them as a list or a timeline, filter, open, delete.
 // Everything goes to the person's own Google Drive (drive-files.mjs), or, in the demo (?demo=1), to an in-memory
 // twin (fake-google.mjs) filled with fictional records. Text from Drive is only ever set with textContent.
-import { createSession, loadGis } from '../vendor/health-check/8646e94/vendor/g17/v0.8.0/index.mjs';
+import { createSession, loadGis } from '../vendor/health-check/75fd07e/vendor/g17/v0.9.0/index.mjs';
 import { createMetricsDrive, TYPES, MetricsError } from './drive-files.mjs';
 import { createFakeGoogle } from './fake-google.mjs';
 import { join, filter, byMonth, size, sort, driveLink, safeOpenType } from './records.mjs';
@@ -36,13 +36,15 @@ function makeSession() {
     g = createFakeGoogle();
     return createSession({ clientId: 'demo', account: 'verified', env: { gis: g.gis, fetch: g.fetch } });
   }
-  return createSession({ clientId: config.clientId, account: 'verified' });
+  // Stay signed in across a reload, in this tab (Dinis, 14 Dec 2026 ~00:35Z: "yes, keep sign-in across reloads on all
+  // sites"): G17 v0.9.0 persist 'tab' keeps the token sealed in this tab's session storage for up to an hour.
+  return createSession({ clientId: config.clientId, account: 'verified', ...(config.staySignedIn ? { persist: 'tab' } : {}) });
 }
 
 // Safari counts a tap only until the first await, so grant() (which asks Google for the token at once) is the first
 // thing awaited here; GIS loads at page load (script tag in the page). If the pop-up is still blocked or closes at once,
 // a "Continue with Google" button retries from its own tap (Site__Template__Health-Check 28861a2; AgileCell__Platform__Google
-// docs/briefs/2026-12-13-safari-sign-in.md). G17 v0.8.0 gives err.reason, so the page branches on it, not on text.
+// docs/briefs/2026-12-13-safari-sign-in.md). G17 (v0.8.0 on) gives err.reason, so the page branches on it, not on text.
 const popupProblem = (e) => e?.reason === 'popup_blocked' || e?.reason === 'popup_closed';
 async function signIn() {
   if (busy) return;
@@ -52,14 +54,7 @@ async function signIn() {
   try {
     session ??= makeSession();
     await session.grant(['appdata', 'file']);
-    drive = createMetricsDrive(session);
-    status('Finding your Health metrics folder in Drive…');
-    await drive.setup();
-    if (demo && !data.records.length) await seedDemo();
-    $('signin').hidden = true; $('app').hidden = false;
-    $('who-email').textContent = session.email();
-    await refresh();
-    status('');
+    if ($('app').hidden) await enter();
   } catch (e) {
     if (popupProblem(e)) {
       status('Sign-in did not finish. Choose Continue with Google to try again.', 'error');
@@ -71,6 +66,32 @@ async function signIn() {
       loadGis().catch(() => {});
     } else status(explain(e), 'error');
   } finally { busy = false; }
+}
+
+// After a token (a tap's grant, or resume() after a reload): find or make the folder and sheet, show the records.
+async function enter() {
+  drive = createMetricsDrive(session);
+  status('Finding your Health metrics folder in Drive…');
+  await drive.setup();
+  if (demo && !data.records.length) await seedDemo();
+  $('signin').hidden = true; $('app').hidden = false;
+  $('who-email').textContent = session.email();
+  await refresh();
+  status('');
+}
+
+// At page load, when sign-in is open: take back this tab's kept sign-in, if there is one (no pop-up, no tap).
+// It never sets busy, so a tap on Sign in meanwhile still asks Google at once (Safari); whichever finishes first shows
+// the records, and the other does not show them again.
+async function resumeKept() {
+  if (!config.staySignedIn) return;
+  try {
+    session ??= makeSession();
+    const back = await session.resume();
+    if (back && session.has('appdata') && session.has('file') && !busy && $('app').hidden) await enter();
+  } catch (e) {
+    if (!busy) status(explain(e), 'error');
+  }
 }
 
 // The upload check (Q1): grant() is the first thing awaited, as in signIn().
@@ -268,5 +289,6 @@ function init() {
   }
   $('signin-button').addEventListener('click', signIn);
   $('retry').addEventListener('click', signIn);
+  resumeKept();
 }
 init();
