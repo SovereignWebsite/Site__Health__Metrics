@@ -49,38 +49,35 @@
   </div>
   <div class="doc-body single">
     <div class="prose">
-      <h2 id="about">About Health metrics</h2>
-      <p>Health metrics is part of the health family of sites (listed at the top of every page). Your data stays in your own Google Drive. It is built on the open <a href="https://health-check.template.sovereignweb.site/">health check template</a>, where new features, such as sharing with a doctor, are tried before they reach the family sites.</p>
+      <h2 id="does">What this site does</h2>
+      <p>Health metrics is a personal health data repository: you add your own files and records, and see them as a list or a timeline, filter them, open them and delete them. It is information, not medical advice: it stores what you give it and does not diagnose, advise or check anything.</p>
 
-      <h2 id="where">What is stored, and where</h2>
-      <p>When you sign in and add something, the site writes to your Google Drive:</p>
+      <h2 id="collects">What it collects</h2>
+      <p>Only what you enter or upload yourself: files (such as videos, PDFs, photos, scans or notes) and, for each file or record, a date, a type, a title, an optional value and unit, and notes.</p>
+
+      <h2 id="where">Where it is kept</h2>
+      <p>In your own Google account. When you sign in and add something, the site writes to your Google Drive:</p>
       <ul>
         <li>a folder, <strong>Health metrics</strong>, holding each file you upload;</li>
         <li>a Google Sheet in that folder, <strong>Health metrics details</strong>, with one row for each file or record: its date, type, title, value and unit, notes, the file's name, type and size, and when you added it;</li>
-        <li>one small file in your Drive's hidden app data for this site, <code>health-metrics.json</code>, which holds only the identifiers of that folder and sheet, so the site finds them next time.</li>
+        <li>one small settings file in your Drive's hidden app data for this site, <code>health-metrics.json</code>, which holds only the identifiers of that folder and sheet, so the site finds them next time.</li>
       </ul>
       <p>Your files and the sheet are not encrypted by this site: they are readable by you, by anyone who can sign in to your Google account, by any app or person you share them with, and by Google, under your agreement with Google.</p>
-      <p>GitHub Pages serves these static pages. The site has no database, no analytics, no advertising and no cookies, and keeps none of your health data in your browser. The records page loads Google's sign-in script from Google, which works under Google's own terms.</p>
+      <p>If you use the demo, without signing in, nothing is saved anywhere: its fictional records live in the page's memory and reloading clears them.</p>
 
-      <h2 id="signed-in">Staying signed in</h2>
-      <p>So that a reload does not ask you to sign in again, the sign-in Google gives this site (an access token, the permissions it carries, when it expires and your email address) is kept, sealed, in the tab you signed in on, for up to an hour. It is held in that tab's session storage, sealed with a key that this browser makes and keeps in its own storage (IndexedDB) and that cannot be read out. It is gone when you close the tab, and the token itself lasts at most an hour. When the page reloads, the site checks with Google that it is still you before using it.</p>
+      <h2 id="us">What comes to us</h2>
+      <p>None of your health data. This site has no server and no database of its own: it is a set of web pages, served by GitHub Pages, that run in your browser and talk only to Google. It has no cookies, no analytics and no advertising, and does not count visits. The records page loads Google's sign-in script from Google, which works under Google's own terms.</p>
+
+      <h2 id="signing-in">Signing in</h2>
+      <p>You sign in with Google and allow this site, in one consent, to see your name and email (<code>openid</code>, <code>email</code>, <code>profile</code>) and to use its own files in your Drive: <code>drive.file</code> (only the files this site creates, or that you open with it) and <code>drive.appdata</code> (its hidden app data). It cannot see your other files.</p>
+      <p>So that a reload does not sign you out, the sign-in Google gives this site (an access token, the permissions it carries, when it expires and your email address) is kept, sealed, in the browser tab you signed in on, for up to an hour. It is held in that tab's session storage, sealed with a key that this browser makes and keeps in its own storage (IndexedDB) and that cannot be read out. It is gone when you close the tab, and the token itself lasts at most an hour. When the page reloads, the site checks with Google that it is still you before using it.</p>
       <ul>
         <li><strong>Sign out</strong> removes the kept sign-in from the tab and asks Google to withdraw the token.</li>
         <li><strong>Closing the tab</strong> removes it from your browser, but does not withdraw the token at Google: it stays valid there until it expires, within the hour.</li>
         <li>A copy of the tab (duplicating it, or a tab the browser restores) can carry it for the rest of that hour. Code running on this site's pages could use it too; the site allows only its own scripts and Google's sign-in script to run (a strict Content Security Policy). On a shared computer, sign out when you finish.</li>
       </ul>
-      <p>The demo keeps nothing: its fictional records live in the page's memory only.</p>
 
-      <h2 id="permissions">Google permissions</h2>
-      <p>Sign-in asks once for <code>openid</code>, <code>email</code> and <code>profile</code> (who you are), <code>drive.file</code> (only the files this site creates, or that you open with it) and <code>drive.appdata</code> (the hidden app data for this site). The site cannot see the rest of your Drive.</p>
-
-      <h2 id="special">Health data is special category data</h2>
-      <p>Information about your health is special category data under the UK GDPR, wherever it is kept. Keeping it in your own Drive does not change what it is. Think about who can open your Google account, and about any device that stays signed in to it.</p>
-
-      <h2 id="sharing">No sharing</h2>
-      <p>This site does not share your data with anyone: no doctor, no clinic, no other person or service. If you share a file or the sheet yourself, from Drive, that is between you and the person you share it with.</p>
-
-      <h2 id="delete">How to delete it</h2>
+      <h2 id="delete">Deleting</h2>
       <ul>
         <li><strong>One item:</strong> choose Delete next to it. The file goes to your Drive trash, where you can restore it for 30 days, and its row leaves the sheet. To remove it at once, empty it from your Drive trash.</li>
         <li><strong>Everything:</strong> in Google Drive, move the Health metrics folder to the trash and empty it. Then, in Drive's settings under Manage apps, remove this site's hidden app data and disconnect it.</li>
@@ -88,11 +85,18 @@
       </ul>
       <p>Closing the tab or signing out does not delete anything in your Drive.</p>
 
+      <h2 id="special">Special category data</h2>
+      <p>Health data is special category data under the UK GDPR, wherever it is kept. It stays in your own Google account, and you control it. Think about who can open your Google account, and about any device that stays signed in to it.</p>
+
+      <h2 id="sharing">Sharing</h2>
+      <p>This site does not share your data with anyone, including doctors: no clinic, no other person or service. Sharing with a doctor would come only after a security review. If you share a file or the sheet yourself, from Drive, that is between you and the person you share it with.</p>
+
       <h2 id="ai">No AI</h2>
       <p>Nothing in this site analyses your data, and nothing is sent to an AI service. If you want analysis, you can download your files and use tools you choose.</p>
 
-      <h2 id="advice">Not medical advice</h2>
-      <p>This site stores what you give it. It does not diagnose, advise or check anything. Talk to a qualified professional about your health.</p>
+      <h2 id="family">Family</h2>
+      <p>Health metrics is part of the health family (Health, My Knee Score, Health metrics, Supplements), sponsored by OmKneeHealth, with technology by RiskMandate, and built on the open <a href="https://health-check.template.sovereignweb.site/">health check template</a>, where new features such as sharing with a doctor are tried before they reach the family sites. Each site keeps its own data.</p>
+      <p>See also the <a href="../terms/">terms</a>.</p>
     </div>
   </div>
 </main>
@@ -108,7 +112,7 @@
     </div>
     <nav aria-labelledby="foot-product">
       <h2 id="foot-product">Health metrics</h2>
-      <ul><li><a href="../records/">Your records</a></li><li><a href="../records/?demo=1">Try the demo</a></li><li><a href="../privacy/">Privacy</a></li></ul>
+      <ul><li><a href="../records/">Your records</a></li><li><a href="../records/?demo=1">Try the demo</a></li><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li></ul>
     </nav>
     <nav aria-labelledby="foot-health">
       <h2 id="foot-health">Health sites</h2>
