@@ -54,7 +54,7 @@ async function signIn() {
   try {
     session ??= makeSession();
     await session.grant(['appdata', 'file']);
-    if ($('app').hidden) await enter();
+    if ($('app').hidden) await enter(); // shares an entry already under way (resume) instead of starting another
   } catch (e) {
     if (popupProblem(e)) {
       status('Sign-in did not finish. Choose Continue with Google to try again.', 'error');
@@ -69,7 +69,13 @@ async function signIn() {
 }
 
 // After a token (a tap's grant, or resume() after a reload): find or make the folder and sheet, show the records.
-async function enter() {
+// One in-flight entry only: a resume and a tap that both get a token run setup() once (review SSI-1).
+let entering = null;
+function enter() {
+  entering ??= doEnter().finally(() => { entering = null; });
+  return entering;
+}
+async function doEnter() {
   drive = createMetricsDrive(session);
   status('Finding your Health metrics folder in Drive…');
   await drive.setup();
@@ -88,7 +94,7 @@ async function resumeKept() {
   try {
     session ??= makeSession();
     const back = await session.resume();
-    if (back && session.has('appdata') && session.has('file') && !busy && $('app').hidden) await enter();
+    if (back && session.has('appdata') && session.has('file') && $('app').hidden) await enter();
   } catch (e) {
     if (!busy) status(explain(e), 'error');
   }
@@ -102,13 +108,17 @@ async function q1Run() {
   const out = $('q1-report');
   out.textContent = '';
   const report = (t) => { out.textContent += `${t}\n`; };
+  // Its own session, never kept in the tab, and signed out at the end (review SSI-2).
+  const q1Session = createSession({ clientId: config.clientId, account: 'verified' });
   try {
-    session ??= makeSession();
-    await session.grant(['appdata', 'file']);
-    await runUploadCheck(session, report);
+    await q1Session.grant(['appdata', 'file']);
+    await runUploadCheck(q1Session, report);
   } catch (e) {
     report(`Sign-in did not finish: ${e?.message || e}`);
-  } finally { busy = false; $('q1-run').disabled = false; }
+  } finally {
+    if (q1Session.isSignedIn()) { await q1Session.signOut().catch(() => {}); report('Signed out; nothing kept in this tab.'); }
+    busy = false; $('q1-run').disabled = false;
+  }
 }
 
 async function signOut() {
