@@ -1,7 +1,7 @@
 // The records page: sign in, add files and records, see them as a list or a timeline, filter, open, delete.
 // Everything goes to the person's own Google Drive (drive-files.mjs), or, in the demo (?demo=1), to an in-memory
 // twin (fake-google.mjs) filled with fictional records. Text from Drive is only ever set with textContent.
-import { createSession, loadGis } from '../api/v0/v0.2/g17/v0.9.0/index.mjs';
+import { createSession, loadGis } from '../api/v0/v0.3/g17/v0.10.0/index.mjs';
 import { createMetricsDrive, TYPES, MetricsError } from './drive-files.mjs';
 import { createFakeGoogle } from './fake-google.mjs';
 import { join, filter, byMonth, size, sort, driveLink, safeOpenType } from './records.mjs';
@@ -36,9 +36,10 @@ function makeSession() {
     g = createFakeGoogle();
     return createSession({ clientId: 'demo', account: 'verified', env: { gis: g.gis, fetch: g.fetch } });
   }
-  // Stay signed in across a reload, in this tab (Dinis, 14 Dec 2026 ~00:35Z: "yes, keep sign-in across reloads on all
-  // sites"): G17 v0.9.0 persist 'tab' keeps the token sealed in this tab's session storage for up to an hour.
-  return createSession({ clientId: config.clientId, account: 'verified', ...(config.staySignedIn ? { persist: 'tab' } : {}) });
+  // Stay signed in across a reload and a browser restart, in this browser (Dinis, 14 Dec 2026 ~00:35Z: "keep sign-in
+  // across reloads on all sites"; ~01:43Z: "Keep it in local storage, I think"; decisions.md 2b3cdbf): G17 v0.10.0
+  // persist 'device' keeps the token sealed in this browser's local storage for up to the token's hour. Sign out clears it.
+  return createSession({ clientId: config.clientId, account: 'verified', ...(config.staySignedIn ? { persist: 'device' } : {}) });
 }
 
 // Safari counts a tap only until the first await, so grant() (which asks Google for the token at once) is the first
@@ -86,7 +87,7 @@ async function doEnter() {
   status('');
 }
 
-// At page load, when sign-in is open: take back this tab's kept sign-in, if there is one (no pop-up, no tap).
+// At page load, when sign-in is open: take back this browser's kept sign-in, if there is one (no pop-up, no tap).
 // It never sets busy, so a tap on Sign in meanwhile still asks Google at once (Safari); whichever finishes first shows
 // the records, and the other does not show them again.
 async function resumeKept() {

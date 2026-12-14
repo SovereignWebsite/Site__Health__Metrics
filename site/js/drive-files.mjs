@@ -6,10 +6,10 @@
 //       sheet "Health metrics details"         appProperties hm=details; tab "data", column A "_row" (g17 sheets)
 //   App data (scope drive.appdata): health-metrics.json = { version, folderId, sheetId }
 //
-// Every request goes through the g17 session's fetch (api/v0/v0.2, the template's frozen API), so the token is only ever sent
+// Every request goes through the g17 session's fetch (api/v0/v0.3, the template's frozen API), so the token is only ever sent
 // to www.googleapis.com and sheets.googleapis.com. Sheet values are written RAW by g17: never run as formulas.
 // No AI, no server of ours, nothing kept in browser storage.
-import { createAppData, createSheets } from '../api/v0/v0.2/g17/v0.9.0/index.mjs';
+import { createAppData, createSheets } from '../api/v0/v0.3/g17/v0.10.0/index.mjs';
 
 const DRIVE = 'https://www.googleapis.com/drive/v3/files';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';

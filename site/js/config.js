@@ -5,7 +5,7 @@
 export const config = Object.freeze({
   clientId: '374618197906-rpkv10qeg7g96me2kt8rvi210q0ko9mt.apps.googleusercontent.com',
   signInOpen: true,
-  // Keep the sign-in across a reload, in this tab, sealed, for up to an hour (G17 v0.9.0 persist 'tab'; Dinis,
-  // 14 Dec 2026 ~00:35Z, cl-1.health.conductor decisions.md f768ac6). The privacy page says so.
+  // Keep the sign-in across a reload, in this browser, sealed, for up to the token's hour (G17 v0.10.0 persist 'device';
+  // Dinis, 14 Dec 2026 ~00:35Z and ~01:43Z, cl-1.health.conductor decisions.md f768ac6 and 2b3cdbf). The privacy page says so.
   staySignedIn: true,
 });

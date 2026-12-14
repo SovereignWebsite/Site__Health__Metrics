@@ -70,11 +70,11 @@
 
       <h2 id="signing-in">Signing in</h2>
       <p>You sign in with Google and allow this site, in one consent, to see your name and email (<code>openid</code>, <code>email</code>, <code>profile</code>) and to use its own files in your Drive: <code>drive.file</code> (only the files this site creates, or that you open with it) and <code>drive.appdata</code> (its hidden app data). It cannot see your other files.</p>
-      <p>So that a reload does not sign you out, the sign-in Google gives this site (an access token, the permissions it carries, when it expires and your email address) is kept, sealed, in the browser tab you signed in on, for up to an hour. It is held in that tab's session storage, sealed with a key that this browser makes and keeps in its own storage (IndexedDB) and that cannot be read out. It is gone when you close the tab, and the token itself lasts at most an hour. When the page reloads, the site checks with Google that it is still you before using it.</p>
+      <p>So that a reload does not sign you out, the sign-in Google gives this site (an access token, the permissions it carries, when it expires and your email address) is kept, sealed, in this browser for up to an hour. It is held in this browser's local storage, sealed with a key that this browser makes and keeps in its own storage (IndexedDB) and that cannot be read out. It survives closing the tab or the browser within that hour, and the token itself lasts at most an hour. When the page opens again, the site checks with Google that it is still you before using it.</p>
       <ul>
-        <li><strong>Sign out</strong> removes the kept sign-in from the tab and asks Google to withdraw the token.</li>
-        <li><strong>Closing the tab</strong> removes it from your browser, but does not withdraw the token at Google: it stays valid there until it expires, within the hour.</li>
-        <li>A copy of the tab (duplicating it, or a tab the browser restores) can carry it for the rest of that hour. Code running on this site's pages could use it too; the site allows only its own scripts and Google's sign-in script to run (a strict Content Security Policy). On a shared computer, sign out when you finish.</li>
+        <li><strong>Sign out</strong> removes the kept sign-in from this browser and asks Google to withdraw the token.</li>
+        <li><strong>Closing the tab or the browser</strong> does not remove it: anyone using the same browser profile within that hour is signed in to this site as you. On a shared computer, sign out when you finish.</li>
+        <li>Once the hour is up, the kept sign-in can no longer be used, and the site removes it the next time the page opens. Code running on this site's pages could use it while it lasts; the site allows only its own scripts and Google's sign-in script to run (a strict Content Security Policy).</li>
       </ul>
 
       <h2 id="delete">Deleting</h2>

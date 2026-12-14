@@ -12,6 +12,6 @@ harmless. That style only draws Google's rendered button and its One Tap prompt;
 
 ## Where the template's code comes from
 
-- `site/api/v0/v0.2/`: Site__Template__Health-Check's API v0.2, copied whole and never edited (`tools/sync-api.sh`);
+- `site/api/v0/v0.3/`: Site__Template__Health-Check's API v0.3 (8fd6e02), copied whole and never edited (`tools/sync-api.sh`);
   this site uses only G17 from it. `tests/vendor.test.mjs` checks every file against its `manifest.json`.
 - `site/vendor/health-check/75fd07e/`: the template's four stylesheets (`tools/sync-template.sh`).
