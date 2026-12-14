@@ -2,12 +2,12 @@
 // Everything goes to the person's own Google Drive (drive-files.mjs), or, in the demo (?demo=1), to an in-memory
 // twin (fake-google.mjs) filled with fictional records. Text from Drive is only ever set with textContent.
 import { createSession, loadGis } from '../api/v0/v0.4/g17/v0.10.0/index.mjs';
-import { createMetricsDrive, TYPES, MetricsError } from './drive-files.mjs';
+import { createMetricsDrive, TYPES, MetricsError, MAX_ROWS } from './drive-files.mjs';
 import { createFakeGoogle } from './fake-google.mjs';
 import { join, filter, byMonth, size, sort, driveLink, safeOpenType } from './records.mjs';
 import { config } from './config.js';
 import { runUploadCheck } from './q1-check.mjs';
-import { plan as planCsv, rowsFor, MAX_IMPORT_CHARS, MEASURES, IMPORT_UNITS } from './measure-import.mjs';
+import { plan as planCsv, rowsFor, tooBig, TOO_BIG, MEASURES, IMPORT_UNITS } from './measure-import.mjs';
 
 const $ = (id) => document.getElementById(id);
 const demo = new URLSearchParams(location.search).get('demo') === '1';
@@ -285,14 +285,16 @@ function replan() {
   if (p.skipped.length) parts.push(`${p.skipped.length} skipped${p.skipped.length > SKIPPED_SHOWN ? ` (the first ${SKIPPED_SHOWN} below)` : ''}:`);
   $('i-summary').textContent = parts.join(' ');
   $('i-skipped').replaceChildren(...p.skipped.slice(0, SKIPPED_SHOWN).map((x) => el('li', { text: `Line ${x.line}${x.column ? `, ${x.column}` : ''}: ${x.reason}` })));
-  $('i-run').disabled = Boolean(p.error) || !p.entries.length;
+  const tooMany = p.entries.length > MAX_ROWS;
+  if (tooMany) $('i-summary').textContent += ` That is more than the ${MAX_ROWS.toLocaleString('en-GB')} values one import can add: split the file.`;
+  $('i-run').disabled = Boolean(p.error) || !p.entries.length || tooMany;
 }
 function readCsv() {
   const f = $('i-file').files?.[0];
   csv = null; $('i-run').disabled = true; $('i-columns').replaceChildren(); $('i-skipped').replaceChildren(); $('i-summary').textContent = '';
   $('i-datefmt').value = ''; $('i-datefmt-field').hidden = true;
   if (!f) return;
-  if (f.size > MAX_IMPORT_CHARS * 4) { $('i-summary').textContent = 'The file is larger than 2 MB. Choose a smaller file, or split it.'; return; }
+  if (tooBig(f.size)) { $('i-summary').textContent = TOO_BIG; return; }
   const r = new FileReader();
   r.onerror = () => { $('i-summary').textContent = 'The file could not be read.'; };
   r.onload = () => { csv = { text: String(r.result), name: f.name, mapping: {}, dateFormat: null, plan: null }; replan(); };
@@ -309,7 +311,7 @@ async function runImport() {
     await refresh();
     status(`Imported ${rows.length} ${rows.length === 1 ? 'measurement' : 'measurements'} into your Drive.`, 'ok');
   } catch (e) {
-    status(explain(e), 'error');
+    status(explain(e), 'error'); // a partial write says how many rows went in (drive-files addMany)
     await refresh().catch(() => {});
     if (csv) replan();
   } finally {

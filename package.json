@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Site tests, run by .github/ci/site-tests.sh: once in UTC and once in Pacific/Apia (UTC+13), so a day placed in the wrong time zone fails (review HM7).",
+  "scripts": {
+    "test": "TZ=UTC node --test tests/*.test.mjs && TZ=Pacific/Apia node --test tests/*.test.mjs"
+  }
+}

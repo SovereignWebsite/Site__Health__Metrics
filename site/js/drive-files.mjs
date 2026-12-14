@@ -23,7 +23,7 @@ export const TYPES = Object.freeze(['blood test', 'scan', 'video', 'image', 'sym
 // 8 MiB: a multiple of 256 KiB, as Drive asks for every chunk but the last.
 export const CHUNK = 8 * 1024 * 1024;
 export const MAX_TRIES = 5;
-export const MAX_ROWS = 5000; // the most rows addMany writes at once (a CSV import's limit)
+export const MAX_ROWS = 20000; // the most rows addMany writes at once: a CSV import's 5,000 rows of up to four measures
 const FILE_FIELDS = 'id,name,mimeType,size,createdTime,webViewLink,webContentLink,appProperties,trashed';
 const ID = /^[A-Za-z0-9_-]{10,200}$/;
 
@@ -178,15 +178,26 @@ export function createMetricsDrive(session, { now = () => new Date(), sleep = (m
   }
 
   /** addMany(inputs, { chunk }) -> rows written: details only (no files), each checked as add() checks it, all before
-   *  any is written; appended to the sheet in chunks of at most `chunk` rows (default 500), in order. */
+   *  any is written; appended to the sheet in chunks of at most `chunk` rows (default and most 500), in order.
+   *  If Google refuses a chunk, the MetricsError says how many rows went in (err.written) and how many did not. */
   async function addMany(inputs = [], { chunk = 500 } = {}) {
     const { sheetId } = need();
     if (!Array.isArray(inputs)) throw new MetricsError('Nothing to add.', { code: 'rows' });
-    if (inputs.length > MAX_ROWS) throw new MetricsError(`At most ${MAX_ROWS} rows can be added at a time.`, { code: 'rows' });
+    if (inputs.length > MAX_ROWS) throw new MetricsError(`At most ${MAX_ROWS.toLocaleString('en-GB')} rows can be added at a time.`, { code: 'rows' });
     const at = now().toISOString();
     const rows = inputs.map((input) => ({ ...details(input), file_id: '', file_name: '', mime_type: '', size_bytes: '', added_at: at }));
-    const size = Math.max(1, Math.min(500, Math.floor(chunk)));
-    for (let i = 0; i < rows.length; i += size) await sheets.append(sheetId, rows.slice(i, i + size));
+    const n = Number(chunk);
+    const size = Number.isFinite(n) && n >= 1 ? Math.min(500, Math.floor(n)) : 500;
+    let written = 0;
+    for (let i = 0; i < rows.length; i += size) {
+      const part = rows.slice(i, i + size);
+      try { await sheets.append(sheetId, part); } catch (e) {
+        const err = new MetricsError(`${written.toLocaleString('en-GB')} of ${rows.length.toLocaleString('en-GB')} rows were added before Google refused the rest (${e?.message || 'no reason given'}). Importing the same file again adds only the rows that are missing.`, { code: 'partial', status: e?.status });
+        err.written = written;
+        throw err;
+      }
+      written += part.length;
+    }
     return rows;
   }
 

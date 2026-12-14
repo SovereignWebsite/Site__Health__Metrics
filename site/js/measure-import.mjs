@@ -8,11 +8,18 @@
 //   plan(text, records, options)    planImport with those entries; options as planImport (mapping, dateFormat)
 //   rowsFor(plan.entries)           -> details inputs for drive.addMany(): type measurement, title the measure's label,
 //                                      value and the measure's own unit, the local day of the reading
+//
+// Days: a date with no time is that day. A date with a time and a zone (2026-12-01T23:30:00Z) is placed on the day
+// it falls in this browser's time zone, as planImport de-duplicates by that day; the card says so (review HM3).
 import { planImport, MAX_IMPORT_CHARS, IMPORT_UNITS } from '../api/v0/v0.4/import-csv.mjs';
 import { MEASURES, measureById } from '../api/v0/v0.4/measures.mjs';
 
 export { MAX_IMPORT_CHARS, MEASURES, IMPORT_UNITS };
 export const IMPORT_NOTE = 'Imported from a CSV file.';
+// A file larger than this is refused before it is read: 2 MB of text is at most 8 MB of UTF-8.
+export const MAX_FILE_BYTES = MAX_IMPORT_CHARS * 4;
+export const tooBig = (bytes) => !(Number(bytes) <= MAX_FILE_BYTES);
+export const TOO_BIG = 'The file is too large to import (over 8 MB). An import reads at most 2 MB of text: choose a smaller file, or split it.';
 
 const pad = (n) => String(n).padStart(2, '0');
 // The local day of a time, as YYYY-MM-DD: the same day planImport de-duplicates on.
@@ -33,8 +40,10 @@ export function existingEntries(records = []) {
   for (const r of records) {
     const m = measureOf(r);
     if (!m || !DAY.test(String(r.date))) continue;
-    const value = Number(String(r.value ?? '').trim());
-    if (String(r.value ?? '').trim() === '' || !Number.isFinite(value)) continue;
+    // A value typed with a thousands comma (8,400) counts as 8400; with a decimal comma (72,4) as 72.4 (review HM4).
+    const raw = String(r.value ?? '').trim().replace(/^(-?\d{1,3}),(\d{3})$/, '$1$2').replace(/^(-?\d+),(\d+)$/, '$1.$2');
+    const value = Number(raw);
+    if (raw === '' || !Number.isFinite(value)) continue;
     out.push({ kind: 'measure', target: m.id, value, observedAt: noonOf(r.date) });
   }
   return out;
