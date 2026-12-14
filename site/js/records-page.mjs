@@ -415,6 +415,26 @@ function init() {
   }
   $('signin-button').addEventListener('click', signIn);
   $('retry').addEventListener('click', signIn);
-  resumeKept();
+  resumeFirst();
+}
+
+// A person who is still signed in must not be shown the sign-in card while the kept sign-in is checked (a defect seen
+// on a sibling site, cl-1.health.mykneescore cf371c5): the card stays hidden until resume() settles, or at most
+// RESUME_WAIT_MS, then shows only if the records did not open.
+const RESUME_WAIT_MS = 8000;
+function resumeFirst() {
+  if (!config.staySignedIn) return;
+  $('signin').hidden = true;
+  status('Checking whether you are still signed in…');
+  let shown = false;
+  const show = () => {
+    if (shown) return;
+    shown = true;
+    if (!$('app').hidden) return;
+    $('signin').hidden = false;
+    if ($('status').textContent.startsWith('Checking whether')) status('');
+  };
+  const wait = setTimeout(show, RESUME_WAIT_MS);
+  resumeKept().finally(() => { clearTimeout(wait); show(); });
 }
 init();
