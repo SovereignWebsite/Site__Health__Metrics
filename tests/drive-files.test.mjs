@@ -1,7 +1,7 @@
 // The Drive and Sheets flow against the in-memory twin, through the real g17 session (vendored, unchanged).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createSession } from '../site/vendor/health-check/75fd07e/vendor/g17/v0.9.0/index.mjs';
+import { createSession } from '../site/api/v0/v0.2/g17/v0.9.0/index.mjs';
 import { createFakeGoogle } from '../site/js/fake-google.mjs';
 import { createMetricsDrive, details, CHUNK, STATE_FILE } from '../site/js/drive-files.mjs';
 import { join } from '../site/js/records.mjs';

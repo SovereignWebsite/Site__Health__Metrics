@@ -1,7 +1,7 @@
 // The records page: sign in, add files and records, see them as a list or a timeline, filter, open, delete.
 // Everything goes to the person's own Google Drive (drive-files.mjs), or, in the demo (?demo=1), to an in-memory
 // twin (fake-google.mjs) filled with fictional records. Text from Drive is only ever set with textContent.
-import { createSession, loadGis } from '../vendor/health-check/75fd07e/vendor/g17/v0.9.0/index.mjs';
+import { createSession, loadGis } from '../api/v0/v0.2/g17/v0.9.0/index.mjs';
 import { createMetricsDrive, TYPES, MetricsError } from './drive-files.mjs';
 import { createFakeGoogle } from './fake-google.mjs';
 import { join, filter, byMonth, size, sort, driveLink, safeOpenType } from './records.mjs';

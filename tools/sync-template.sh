@@ -1,17 +1,15 @@
 #!/usr/bin/env bash
-# Copy the reused files of SovereignWebsite/Site__Template__Health-Check, byte for byte, at one pinned commit, into
+# Copy the reused stylesheets of SovereignWebsite/Site__Template__Health-Check, byte for byte, at one pinned commit, into
 # site/vendor/health-check/<commit>/ (the template's own paths), and write MANIFEST.json (sha256 of each, made from git).
 # Never edit a copied file: what must differ lives in this site's own files. Move the pin only when
 # cl-1.health.template says a commit is reviewed (cl-1.google.dev) and scanned (cl-1.security.semgrep).
+# The template's JavaScript (G17 included) is not copied here: it comes from its frozen API, site/api/v0/v0.N/, copied
+# whole by tools/sync-api.sh and checked against that version's manifest.json (tests/vendor.test.mjs).
 #   bash tools/sync-template.sh 40f60a0 [path to a clone of the template]
 set -euo pipefail
 PIN="${1:?template commit, e.g. 75fd07e}"; SRC="${2:-}"
 cd "$(git rev-parse --show-toplevel)"
 FILES=(
-  site/vendor/g17/v0.9.0/index.mjs site/vendor/g17/v0.9.0/errors.mjs site/vendor/g17/v0.9.0/token.mjs
-  site/vendor/g17/v0.9.0/identity.mjs site/vendor/g17/v0.9.0/keystore.mjs site/vendor/g17/v0.9.0/appdata.mjs
-  site/vendor/g17/v0.9.0/sheets.mjs site/vendor/g17/v0.9.0/tabseal.mjs site/vendor/g17/v0.9.0/gmail.mjs site/vendor/g17/v0.9.0/manifest.json
-  site/vendor/g17/v0.9.0/README.md
   site/assets/visit.css site/assets/home.css site/assets/landing.css site/assets/doc.css
 )
 if [ -z "$SRC" ]; then SRC=$(mktemp -d); git clone -q https://github.com/SovereignWebsite/site__template__health-check "$SRC"; fi
