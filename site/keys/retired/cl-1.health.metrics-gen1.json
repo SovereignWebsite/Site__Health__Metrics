@@ -1,7 +1,7 @@
 {
   "agent": "cl-1.health.metrics@dinis",
   "session": "https://claude.ai/code/session_018yvwtPRHZfeQtyZWxqp89e",
-  "status": "active",
+  "status": "retired",
   "fingerprint": "sha256:1a0a49ce6fbe960f",
   "signing_fingerprint": "sha256:a5cf185619364eca",
   "ssh": "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBK6X9jAu3L+8A8VQdD+6t5tBwaiSLMQniBko3X3LbXv7Yo+27b3lq0USZksJeXEBgvzUB8vlXqUJWI20SSnGL1k=",
@@ -13,5 +13,6 @@
     "fingerprint": "sha256:1a0a49ce6fbe960f",
     "signing_fingerprint": "sha256:a5cf185619364eca"
   },
-  "how": "Made by the agent in its own session with sgit pki keygen (tools/setup-signing.sh). Only the public half is here. A session key: it ends with its session."
+  "how": "Made by the agent in its own session with sgit pki keygen (tools/setup-signing.sh). Only the public half is here. A session key: it ends with its session.",
+  "retired": "2026-12-14T01:26Z: gen 1 (session_018yvwtPRHZfeQtyZWxqp89e) handed to gen 2 (session_018yvwtQXDHWTgbpaNmrMyYz) on cl-1.maestro's recycle; gen 2's key published in its place in 181610f."
 }
