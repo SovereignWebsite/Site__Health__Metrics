@@ -6,10 +6,10 @@
 //       sheet "Health metrics details"         appProperties hm=details; tab "data", column A "_row" (g17 sheets)
 //   App data (scope drive.appdata): health-metrics.json = { version, folderId, sheetId }
 //
-// Every request goes through the g17 session's fetch (api/v0/v0.3, the template's frozen API), so the token is only ever sent
+// Every request goes through the g17 session's fetch (api/v0/v0.4, the template's frozen API), so the token is only ever sent
 // to www.googleapis.com and sheets.googleapis.com. Sheet values are written RAW by g17: never run as formulas.
 // No AI, no server of ours, nothing kept in browser storage.
-import { createAppData, createSheets } from '../api/v0/v0.3/g17/v0.10.0/index.mjs';
+import { createAppData, createSheets } from '../api/v0/v0.4/g17/v0.10.0/index.mjs';
 
 const DRIVE = 'https://www.googleapis.com/drive/v3/files';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
@@ -23,6 +23,7 @@ export const TYPES = Object.freeze(['blood test', 'scan', 'video', 'image', 'sym
 // 8 MiB: a multiple of 256 KiB, as Drive asks for every chunk but the last.
 export const CHUNK = 8 * 1024 * 1024;
 export const MAX_TRIES = 5;
+export const MAX_ROWS = 5000; // the most rows addMany writes at once (a CSV import's limit)
 const FILE_FIELDS = 'id,name,mimeType,size,createdTime,webViewLink,webContentLink,appProperties,trashed';
 const ID = /^[A-Za-z0-9_-]{10,200}$/;
 
@@ -176,6 +177,19 @@ export function createMetricsDrive(session, { now = () => new Date(), sleep = (m
     return row;
   }
 
+  /** addMany(inputs, { chunk }) -> rows written: details only (no files), each checked as add() checks it, all before
+   *  any is written; appended to the sheet in chunks of at most `chunk` rows (default 500), in order. */
+  async function addMany(inputs = [], { chunk = 500 } = {}) {
+    const { sheetId } = need();
+    if (!Array.isArray(inputs)) throw new MetricsError('Nothing to add.', { code: 'rows' });
+    if (inputs.length > MAX_ROWS) throw new MetricsError(`At most ${MAX_ROWS} rows can be added at a time.`, { code: 'rows' });
+    const at = now().toISOString();
+    const rows = inputs.map((input) => ({ ...details(input), file_id: '', file_name: '', mime_type: '', size_bytes: '', added_at: at }));
+    const size = Math.max(1, Math.min(500, Math.floor(chunk)));
+    for (let i = 0; i < rows.length; i += size) await sheets.append(sheetId, rows.slice(i, i + size));
+    return rows;
+  }
+
   async function files() {
     const { folderId, sheetId } = need();
     const out = [];
@@ -258,5 +272,5 @@ export function createMetricsDrive(session, { now = () => new Date(), sleep = (m
     state = null;
   }
 
-  return { setup, upload, add, list, remove, removeAll, state: () => (state ? { ...state } : null) };
+  return { setup, upload, add, addMany, list, remove, removeAll, state: () => (state ? { ...state } : null) };
 }

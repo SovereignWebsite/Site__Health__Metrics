@@ -15,10 +15,13 @@ const sha = (data) => createHash('sha256').update(data).digest('hex');
 const walk = (d, p = '') => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n), `${p}${n}/`) : [`${p}${n}`]));
 const site = new URL('../site/', import.meta.url).pathname;
 
-// The pinned API: Site__Template__Health-Check 8fd6e02, reviewed by cl-1.google.dev (HC53 to HC57, HC59 closed) and
-// attested by cl-1.security.semgrep (Site__Platform__Semgrep 196b9a7; freeze checked 38/38 in ee96069).
-const API = { line: 'v0', version: 'v0.3', commit: '8fd6e02231693389bb3d17910339125fe06e2f2a',
-  manifestSha256: 'f7eeda179918db71ce2c35446ccff838b14e068b5e1e851ed8b818a00f950303', g17: 'g17/v0.10.0' };
+// The pinned API: Site__Template__Health-Check ceae0f9, reviewed by cl-1.google.dev and attested by
+// cl-1.security.semgrep (297da03..231bc9e; freeze checked 46/46 in Site__Platform__Semgrep fee187e).
+const API = { line: 'v0', version: 'v0.4', commit: 'ceae0f93e8bf4ac332e86afeff1a0efbe8f8a9ed',
+  manifestSha256: 'e02d3959ae219b4c676e4fecd829507feb9b2172ecb0ee06d205b164af40ee7f', g17: 'g17/v0.10.0' };
+// What this site may import from it. Agent access (agent-grants.mjs, qr.mjs) and the rest are served, as the folder is
+// copied whole, but never imported: no sharing in phase one (Dinis), agent access off until he decides.
+const ALLOWED = ['g17/v0.10.0/index.mjs', 'import-csv.mjs', 'measures.mjs'];
 const apiDir = join(site, 'api', API.line, API.version);
 
 test('API: only the pinned version is here', () => {
@@ -52,13 +55,19 @@ test('API: G17 files match G17\'s own manifest', () => {
   for (const f of gm.files) assert.equal(sha(readFileSync(join(g, f.path))), f.sha256, f.path);
 });
 
-test('API: this site imports only G17 from it, by its exact path', () => {
+test('API: this site imports only G17, measures and import-csv from it, by exact paths; never agent access', () => {
   const code = (s) => s.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
   const uses = new Set();
   for (const p of walk(join(site, 'js')).filter((f) => /\.m?js$/.test(f))) {
-    for (const [, ref] of code(readFileSync(join(site, 'js', p), 'utf8')).matchAll(/from\s+'([^']*api\/[^']*)'/g)) uses.add(ref);
+    const c = code(readFileSync(join(site, 'js', p), 'utf8'));
+    for (const [, ref] of c.matchAll(/(?:from\s+|import\s*\(\s*)'([^']*api\/[^']*)'/g)) uses.add(ref);
+    assert.doesNotMatch(c, /agent-grants|qr\.mjs|grants\.json|api\/latest/, p);
   }
-  assert.deepEqual([...uses], [`../api/${API.line}/${API.version}/${API.g17}/index.mjs`]);
+  for (const p of walk(site).filter((f) => f.endsWith('.html'))) {
+    assert.doesNotMatch(readFileSync(join(site, p), 'utf8'), /agent-grants|qr\.mjs|api\/latest/, p);
+  }
+  const base = `../api/${API.line}/${API.version}/`;
+  assert.deepEqual([...uses].sort(), ALLOWED.map((f) => base + f).sort());
 });
 
 test('API: the build leaves the pinned folder byte for byte and references into it unstamped', () => {
@@ -69,7 +78,7 @@ test('API: the build leaves the pinned folder byte for byte and references into 
   const built = join(out, 'api', API.line, API.version);
   for (const f of m.files) assert.equal(sha(readFileSync(join(built, f.path))), f.sha256, f.path);
   const page = readFileSync(join(out, 'js/records-page.mjs'), 'utf8');
-  assert.match(page, /'\.\.\/api\/v0\/v0\.3\/g17\/v0\.10\.0\/index\.mjs'/);
+  assert.match(page, /'\.\.\/api\/v0\/v0\.4\/g17\/v0\.10\.0\/index\.mjs'/);
   assert.match(page, /\?v=[0-9a-f]{12}'/, 'this site\'s own modules are still stamped');
 });
 

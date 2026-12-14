@@ -1,12 +1,13 @@
 // The records page: sign in, add files and records, see them as a list or a timeline, filter, open, delete.
 // Everything goes to the person's own Google Drive (drive-files.mjs), or, in the demo (?demo=1), to an in-memory
 // twin (fake-google.mjs) filled with fictional records. Text from Drive is only ever set with textContent.
-import { createSession, loadGis } from '../api/v0/v0.3/g17/v0.10.0/index.mjs';
+import { createSession, loadGis } from '../api/v0/v0.4/g17/v0.10.0/index.mjs';
 import { createMetricsDrive, TYPES, MetricsError } from './drive-files.mjs';
 import { createFakeGoogle } from './fake-google.mjs';
 import { join, filter, byMonth, size, sort, driveLink, safeOpenType } from './records.mjs';
 import { config } from './config.js';
 import { runUploadCheck } from './q1-check.mjs';
+import { plan as planCsv, rowsFor, MAX_IMPORT_CHARS, MEASURES, IMPORT_UNITS } from './measure-import.mjs';
 
 const $ = (id) => document.getElementById(id);
 const demo = new URLSearchParams(location.search).get('demo') === '1';
@@ -255,6 +256,67 @@ async function remove(r) {
   }
 }
 
+// Import measurements from a CSV file (measure-import.mjs, the template's planImport): read here, never uploaded.
+let csv = null; // { text, name, mapping, dateFormat, plan }
+const SKIPPED_SHOWN = 20;
+function measureChoices(c) {
+  const opts = [el('option', { value: '', text: 'Leave out' })];
+  for (const m of MEASURES) for (const [u] of IMPORT_UNITS[m.id]) opts.push(el('option', { value: `${m.id}:${u}`, text: `${m.label} (${u})` }));
+  const sel = el('select', { id: `i-col-${c.index}` }, opts);
+  sel.value = c.measure ? `${c.measure}:${c.unit}` : '';
+  sel.addEventListener('change', () => { csv.mapping[c.index] = sel.value; replan(); });
+  return el('div', { class: 'field' }, el('label', { for: `i-col-${c.index}`, text: `Column "${c.header || `#${c.index + 1}`}"` }), sel);
+}
+function replan() {
+  $('i-run').disabled = true;
+  let p;
+  try { p = planCsv(csv.text, data.records, { mapping: csv.mapping, dateFormat: csv.dateFormat }); } catch (e) { $('i-summary').textContent = e?.message || 'The file could not be read.'; return; }
+  csv.plan = p;
+  $('i-datefmt-field').hidden = !(p.ambiguous || csv.dateFormat);
+  $('i-columns').replaceChildren(...p.columns.map(measureChoices));
+  const parts = [];
+  if (p.error) parts.push(p.error);
+  else {
+    parts.push(`${p.entries.length} ${p.entries.length === 1 ? 'value' : 'values'} to import from ${p.rows} ${p.rows === 1 ? 'row' : 'rows'}.`);
+    if (p.duplicates) parts.push(`${p.duplicates} already in your records, left out.`);
+    if (p.rounded) parts.push(`${p.rounded} rounded to the measure's step.`);
+  }
+  if (p.capped) parts.push('Only the first 5,000 rows were read.');
+  if (p.skipped.length) parts.push(`${p.skipped.length} skipped${p.skipped.length > SKIPPED_SHOWN ? ` (the first ${SKIPPED_SHOWN} below)` : ''}:`);
+  $('i-summary').textContent = parts.join(' ');
+  $('i-skipped').replaceChildren(...p.skipped.slice(0, SKIPPED_SHOWN).map((x) => el('li', { text: `Line ${x.line}${x.column ? `, ${x.column}` : ''}: ${x.reason}` })));
+  $('i-run').disabled = Boolean(p.error) || !p.entries.length;
+}
+function readCsv() {
+  const f = $('i-file').files?.[0];
+  csv = null; $('i-run').disabled = true; $('i-columns').replaceChildren(); $('i-skipped').replaceChildren(); $('i-summary').textContent = '';
+  $('i-datefmt').value = ''; $('i-datefmt-field').hidden = true;
+  if (!f) return;
+  if (f.size > MAX_IMPORT_CHARS * 4) { $('i-summary').textContent = 'The file is larger than 2 MB. Choose a smaller file, or split it.'; return; }
+  const r = new FileReader();
+  r.onerror = () => { $('i-summary').textContent = 'The file could not be read.'; };
+  r.onload = () => { csv = { text: String(r.result), name: f.name, mapping: {}, dateFormat: null, plan: null }; replan(); };
+  r.readAsText(f);
+}
+async function runImport() {
+  if (busy || !csv?.plan || csv.plan.error || !csv.plan.entries.length) return;
+  const rows = rowsFor(csv.plan.entries);
+  busy = true; $('i-run').disabled = true;
+  status(`Adding ${rows.length} ${rows.length === 1 ? 'measurement' : 'measurements'} to your details sheet…`);
+  try {
+    await drive.addMany(rows);
+    $('i-file').value = ''; readCsv();
+    await refresh();
+    status(`Imported ${rows.length} ${rows.length === 1 ? 'measurement' : 'measurements'} into your Drive.`, 'ok');
+  } catch (e) {
+    status(explain(e), 'error');
+    await refresh().catch(() => {});
+    if (csv) replan();
+  } finally {
+    busy = false;
+  }
+}
+
 async function seedDemo() {
   const txt = (name, body, type) => new File([body], name, { type });
   const samples = [
@@ -280,6 +342,9 @@ function init() {
   });
   $('a-existing-clear').addEventListener('click', clearExisting);
   $('add-form').addEventListener('submit', add);
+  $('i-file').addEventListener('change', readCsv);
+  $('i-datefmt').addEventListener('change', () => { if (!csv) return; csv.dateFormat = $('i-datefmt').value || null; replan(); });
+  $('i-run').addEventListener('click', runImport);
   for (const id of ['f-type', 'f-from', 'f-to', 'f-text']) $(id).addEventListener('input', render);
   $('f-clear').addEventListener('click', () => { for (const id of ['f-type', 'f-from', 'f-to', 'f-text']) $(id).value = ''; render(); });
   for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => { view = b.dataset.view; render(); });

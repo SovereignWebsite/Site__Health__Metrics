@@ -98,6 +98,30 @@
       </form>
     </section>
 
+    <section id="import" class="card" aria-labelledby="import-title">
+      <h2 id="import-title">Import measurements from a CSV file</h2>
+      <p>Weight, resting heart rate, sleep or steps, one row per date, as many apps and spreadsheets export them. The file is read here in your browser and never uploaded; only the values you import are added to your details sheet, as Measurement records. At most 5,000 rows and 2 MB.</p>
+      <div class="grid">
+        <div class="field wide">
+          <label for="i-file">CSV file</label>
+          <input type="file" id="i-file" accept=".csv,.tsv,.txt,text/csv,text/plain">
+        </div>
+        <div class="field" id="i-datefmt-field" hidden>
+          <label for="i-datefmt">Dates are</label>
+          <select id="i-datefmt">
+            <option value="">Choose…</option>
+            <option value="dmy">Day/month/year</option>
+            <option value="mdy">Month/day/year</option>
+            <option value="iso">Year-month-day</option>
+          </select>
+        </div>
+      </div>
+      <div id="i-columns" class="grid"></div>
+      <p id="i-summary" aria-live="polite"></p>
+      <ul id="i-skipped" class="hint"></ul>
+      <div class="actions"><button type="button" id="i-run" disabled>Import into my Drive</button></div>
+    </section>
+
     <section class="card" aria-labelledby="list-title">
       <h2 id="list-title">Your files and records</h2>
       <div class="filters">

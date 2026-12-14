@@ -1,12 +1,18 @@
 {
  "v": 1,
  "kind": "health-check/api/v1",
- "version": "v0.3",
+ "version": "v0.4",
  "immutable": true,
  "released": "2026-12-14",
- "base": "/api/v0/v0.3/",
+ "base": "/api/v0/v0.4/",
  "rule": "anything named latest moves; everything else is written once and never changed",
  "files": [
+  {
+   "path": "agent-grants.mjs",
+   "bytes": 18252,
+   "sha256": "9aecfd749388f47e26532cde4c4b611d927c5bb5d4f6e317def67dc72353679b",
+   "sri": "sha384-UK+uLKJQ5VYyApXs2uDHsUUGhxPfl7lcSWGp1bYdTEJg3+DDxmC3U2dFhvP+27KH"
+  },
   {
    "path": "body-score.mjs",
    "bytes": 9703,
@@ -32,6 +38,12 @@
    "sri": "sha384-yZmtYZnQVT5vXy5rOLK+LDdzAeLqNWcw3K4yboZax6Oj91WSLMGV5RVrV3vKWRdH"
   },
   {
+   "path": "data/measures.json",
+   "bytes": 554,
+   "sha256": "5e0a05cebfdb6e82664f7d535fa36160ecac2528ee8f64246d4944ce651f074c",
+   "sri": "sha384-3mZDvdFSZuRmWicaIAh55tudf6V3k2wHjqX/4/nIaCq5dGx74lD0Kz8xxdSwQwb/"
+  },
+  {
    "path": "data/questions.json",
    "bytes": 4938,
    "sha256": "9591c813aa23d5603376d1d8e12df5d47330fc8cc957dec8f8cd1349ed2e8946",
@@ -42,6 +54,12 @@
    "bytes": 2333,
    "sha256": "1c1a87fa8d104f5044e9dd99c776f7a31774288dacc523235ea58636be4b21b8",
    "sri": "sha384-3ylOAu3igqhJ2jXOqJka8HQmnWdGIvlbv7z2KvMZ8yvDrVMgM+5TL2WAlaNoWDGm"
+  },
+  {
+   "path": "device-key.mjs",
+   "bytes": 16944,
+   "sha256": "f18bce5bc43f109c95e474eb5bcb40ad9198934f0a61b0e0a963259e5e70ebd1",
+   "sri": "sha384-4rYRgAgQemGzLMJN0rx2pkvk9g4ON04lijd34MRo8OYXXMZAr+jFTMYMQLRsOEuv"
   },
   {
    "path": "device.mjs",
@@ -63,15 +81,15 @@
   },
   {
    "path": "drive-store.mjs",
-   "bytes": 29011,
-   "sha256": "d5f1668bb2bae0f654e456f45f3a98387139d6940d9242caefb6ff30da63357d",
-   "sri": "sha384-y6LESa47/7zpK+S4OZQQq99w13HomDqeUeFwp6S/7GH8CjSWQIHEAY3qYW+tw+Nl"
+   "bytes": 53993,
+   "sha256": "d962e588b3bb1a86ab419ba700b06c451dc4ffb38b383db4bc1127779d0d0d95",
+   "sri": "sha384-r1liCyZxreI0MmguC9jK/n+gURiEh7sUC8erEAlGa+xVkCBa6eLTfYF31zu8hCs+"
   },
   {
    "path": "entry-log.mjs",
-   "bytes": 21890,
-   "sha256": "41b2c3df94c12c75bda94c0f8f66154f2d6ac40c632cff56264a38d15df361e0",
-   "sri": "sha384-o5KA+Qabdh29J3A/Fn5Y67P2QrfyoRB5ElWluBEdkRblAjNT4dQQqLhNuE/V61IS"
+   "bytes": 38681,
+   "sha256": "ee8743d7d0c03988ce700b53267be5c1c6ed73e828eab32acd0083683c67b50f",
+   "sri": "sha384-OmOZosJaJ2MxhYNoVLVdmSeyJS5y3EzcWcm/HbbGt5nJqbgIGB659Z5KXXxWK1/r"
   },
   {
    "path": "g17/v0.10.0/README.md",
@@ -158,22 +176,52 @@
    "sri": "sha384-WN4rbw+Yw5WwOmr2BjseDBEUNYTtfk/nDswC7YMrqxeB86LQb9E210/9uHY8gH2u"
   },
   {
+   "path": "import-csv.mjs",
+   "bytes": 17468,
+   "sha256": "249c52c86212c2c25d3ce42e83bd8175a14d381c2325ece2471ca8553d0f6297",
+   "sri": "sha384-KPYPQmzEhfEeZ0yqwNPV9Bf4GS1zid/ztLdKSpV7+ctci/jpUuWXclEidDHLNFw1"
+  },
+  {
+   "path": "measures.mjs",
+   "bytes": 1901,
+   "sha256": "4bea4820dea62db5daeedaa3d9c9508a162be8ccbad6a4bc0b4ff665a2b676b0",
+   "sri": "sha384-vtKuLgKRXRX8HjXBi7TlrEYdns7lEpUnTQSlvvuaPYuWgWqiz7VADjpt6+RKQoZF"
+  },
+  {
    "path": "notes/release.md",
-   "bytes": 2301,
-   "sha256": "28f258a51fbec102233de2309d2b09bdaa64691b9735d366efc308c57eb79a80",
-   "sri": "sha384-LfQzRvdItNv8bNkHIeFJmRdKyMpWev05vA7jdeb6Nnj6EDG9zGWqWdE2OjDzupMf"
+   "bytes": 1363,
+   "sha256": "17d2951cb649f167414e4bf54192581c7c4575bbf3a16aed26c2676bf346c649",
+   "sri": "sha384-A8wWD1ceYW49mY8/yQdXcBnmIe2r5hilpP8aVVzdh8HBUAbOucVzHCQNdC0PopwW"
   },
   {
    "path": "notes/security.md",
    "bytes": 327,
-   "sha256": "78a1947449d9af5554496ff85238d0c11646700c17ba48150a1def1c647e59da",
-   "sri": "sha384-UK2F+7oWV22RLeXshYp7hPnQDtJsS3qhRtMT91i9HwjE6DFJKlCrh+xmgMVbWhC6"
+   "sha256": "a203655994cb4eedbab665eba433dd91af7564d430e527eb44beaf6b2edbafa0",
+   "sri": "sha384-mDMvWXlVnW2PQeKyleNKPUNdt1B0t7N2qE5c6EsARNfqInrAhHbPGu8vNxNCVWbV"
   },
   {
    "path": "pain-store.mjs",
    "bytes": 5929,
    "sha256": "ff4c759f8ba2047e9de5afed960d851ee111e3904a28286e6c190880d16485c7",
    "sri": "sha384-3WGG2a+DyoekZpUXml98dF1Vw3xTGSpf/c19AXIeiqm243EafI1q4aPN5efKUt6+"
+  },
+  {
+   "path": "person-keys.mjs",
+   "bytes": 24165,
+   "sha256": "22b6c0ddbb8f4e125e4e3a0b6bab72f9c2cf65d28e37888fced16325ec5e87e0",
+   "sri": "sha384-7iON3uhDKhS2zqlhGZ/0/CXWvZW4kvETTZENGg0Ww0eNvCvscn59nr8cqWCtLsWl"
+  },
+  {
+   "path": "qr.mjs",
+   "bytes": 14076,
+   "sha256": "8555b36d0c30092b8ec6a526abe9f0979bffc6339b90ba69d9992e1ff7513efe",
+   "sri": "sha384-MLnW1ZvtMcFxlcI6JQw3z59HMyu7AxQyjT7CSRDTBOYSOb44e94yWGMN8Oz/wtRD"
+  },
+  {
+   "path": "question-overrides.mjs",
+   "bytes": 38009,
+   "sha256": "b2e4772ac6f67976628c3214f2f8250bbbfc4534535657f5f4c036c480f5c1e5",
+   "sri": "sha384-ZCsRs5X+ZECWipWxdIi/aXz1RPpJD+UtamJdcV62NE+cy63Zs1hszZVep5lj8G6a"
   },
   {
    "path": "questionnaire.mjs",
@@ -183,9 +231,9 @@
   },
   {
    "path": "rehearsal.mjs",
-   "bytes": 8694,
-   "sha256": "41d93b05a83fbed302f6b64e45a0610e3c2f6c7ae19a7c65db1ac9d836d2c0eb",
-   "sri": "sha384-S0C6KevVaB7I2I41XB5btFrIhCfSvOGgix1mM59TSPERkQZTo/AhBtDrnwc2rCFV"
+   "bytes": 9491,
+   "sha256": "ab0e565b29fa1b764194ff532bae65eae938f7361b49681de334c61cc22f0c31",
+   "sri": "sha384-YyqjmMwDPzyGbeldDGfyZ4e4FazqCwYNT05nmz5ByY28pbTMgKUGv16kWWviPr7+"
   },
   {
    "path": "report-file.mjs",
@@ -219,9 +267,9 @@
   },
   {
    "path": "store.mjs",
-   "bytes": 81044,
-   "sha256": "eac93be6a3fc1dd190cf03d3849a7dd9837c0d02af0beb0be1eaadcb0c7ba44a",
-   "sri": "sha384-dSlcvIvdDDI6O5LmhxCHa3r9g+UzCZ9spdnKzXmm37YM4krLLzaRHM05pk9NYdFf"
+   "bytes": 95636,
+   "sha256": "4b9f905f62a8aac5a86c6ab53b67a09681132482fa332ab257eb12935228a10f",
+   "sri": "sha384-FdRtG7H3bi7ourYb8977BoViyRbjtYopzfLbBHp5fjwf4soKnVkhxMa62nv3r+ct"
   },
   {
    "path": "synthetic.mjs",
@@ -238,38 +286,45 @@
  ],
  "importmap": {
   "imports": {
-   "health-check/": "/api/v0/v0.3/"
+   "health-check/": "/api/v0/v0.4/"
   },
   "integrity": {
-   "/api/v0/v0.3/body-score.mjs": "sha384-tWFVl6Rzs8APabY456Ej23CFK0bBWeFQ+TRbL7aAPbvKHROKgHQ4hy3gtu5gCqBI",
-   "/api/v0/v0.3/config.js": "sha384-ZGGzbf/JjuHDbEE/TrrcjVL5VdtxV7Np06X0xA+zuvYs027eUfviTLDDNtApGEg3",
-   "/api/v0/v0.3/crypto.mjs": "sha384-mG5f5G87O3vscr6vdARecrm8/KvrEQRnQHcTGQc61bPnpNoa11Q6Zg8FVzf0C1sT",
-   "/api/v0/v0.3/device.mjs": "sha384-L19BSO1KiDZzPQLzhgg4ZckNkTCUhxHMx3jFgXQHRzUySgO1rh/aipZmJzezRRey",
-   "/api/v0/v0.3/doctor-link.mjs": "sha384-Tv3q3GNl04h71zAd0hjbx7+mB82PWNTJAfv63s4XRT44AFLnMRLIrpyUplILhAdI",
-   "/api/v0/v0.3/drive-error.mjs": "sha384-nAe6BMHn1xLCtPQIN+xBeZnXydtvAxsXXw/gNMrf04IbDkWXvih2G10vv6BFoZvz",
-   "/api/v0/v0.3/drive-store.mjs": "sha384-y6LESa47/7zpK+S4OZQQq99w13HomDqeUeFwp6S/7GH8CjSWQIHEAY3qYW+tw+Nl",
-   "/api/v0/v0.3/entry-log.mjs": "sha384-o5KA+Qabdh29J3A/Fn5Y67P2QrfyoRB5ElWluBEdkRblAjNT4dQQqLhNuE/V61IS",
-   "/api/v0/v0.3/g17/v0.10.0/appdata.mjs": "sha384-z0rrYMrfDgHAFbpqiVGX/m9gHRgH/lSXUsjkiATZMW91taBbxrsnGzg4dQzjPCQY",
-   "/api/v0/v0.3/g17/v0.10.0/errors.mjs": "sha384-podypOnqiQ+0vTqp2Q1scEQqLXeEylnxZeCKs0Vbe6ejFNFoxLJBuJKrCk+FLn0A",
-   "/api/v0/v0.3/g17/v0.10.0/gmail.mjs": "sha384-uTLglr1bfRa2pd1Fb2PfrmK9uQfXEh2bpAhKCDoN/Rx4VJfcfkijfu4XRGwcH1rj",
-   "/api/v0/v0.3/g17/v0.10.0/identity.mjs": "sha384-w0r64VrEfcEucbmGmcfQIa0UxcAim9Y76qZJfv+NdNCQq3i1stQ6Fkpu9GBlvW9B",
-   "/api/v0/v0.3/g17/v0.10.0/index.mjs": "sha384-BsHGfuI0sxO+0AunPKtwKnwuvTVSMBeaQcQUl2KGl0ycuKhFEiAlFztypVQpOsqZ",
-   "/api/v0/v0.3/g17/v0.10.0/keystore.mjs": "sha384-GIOaw7So95Rpn7LlY5098Ntj3CWOU/tTRaVVoOlmlXx5IEpjbz+LwfvXf4rc4LX1",
-   "/api/v0/v0.3/g17/v0.10.0/sheets.mjs": "sha384-UigYtZL4gTuXa8+Vnk3Y9Wj2dTN48LNh7RSEz/0baJhNTwS8TfcEA/DmuMzsr/dx",
-   "/api/v0/v0.3/g17/v0.10.0/tabseal.mjs": "sha384-jAf78wIMhM6Bgm/G9XaAkq+JNnaDrCH06FR1kBywj2WU/wquyiXygR2o8MOlfxj2",
-   "/api/v0/v0.3/g17/v0.10.0/token.mjs": "sha384-7f1jLwtgkVY3rcLJKLHd4nmVeGp8XEz2tjkvNuDv5UKCSa+hoh7Qk+7okC0Xvcv3",
-   "/api/v0/v0.3/gis.mjs": "sha384-WN4rbw+Yw5WwOmr2BjseDBEUNYTtfk/nDswC7YMrqxeB86LQb9E210/9uHY8gH2u",
-   "/api/v0/v0.3/pain-store.mjs": "sha384-3WGG2a+DyoekZpUXml98dF1Vw3xTGSpf/c19AXIeiqm243EafI1q4aPN5efKUt6+",
-   "/api/v0/v0.3/questionnaire.mjs": "sha384-9MvowLZerKkGVwreR7oEpcUy+Vj3n+rYqbQANzg54VA9Kq1GucrW+As6FRO+cZMq",
-   "/api/v0/v0.3/rehearsal.mjs": "sha384-S0C6KevVaB7I2I41XB5btFrIhCfSvOGgix1mM59TSPERkQZTo/AhBtDrnwc2rCFV",
-   "/api/v0/v0.3/report-file.mjs": "sha384-0DlBBvHly/XfXTmsGAOTmp8JJvFA4A7HttCKoS4zUKvR9VoFQlKMkUWQChts8IrC",
-   "/api/v0/v0.3/results.mjs": "sha384-+kH6uRcKDqt71/Wv/lbC8d7IxZk8tXuW0fhX8Usi7c1sQz5DJktr86MUtKW+Qf+a",
-   "/api/v0/v0.3/sheet-format.mjs": "sha384-RnTYIp3EAxJgfnSuLos2Dg2WvO4/Wr4wLL9TtERB/Yte05hTTGJ+uK02/QebyPpV",
-   "/api/v0/v0.3/site-config.mjs": "sha384-IdwewSiJcjsnxT2eTQiO4rle5pYSOi2Xur9JfmxckCIfZ9v3z3YdLoEi2oA6AiuI",
-   "/api/v0/v0.3/site-origin.mjs": "sha384-Ex80hNHrtSS0rnyU7v2FjzFyR7WPw5zKTYluvctHwvDMXaGyQ1JZ1Elw0E2qkGtk",
-   "/api/v0/v0.3/store.mjs": "sha384-dSlcvIvdDDI6O5LmhxCHa3r9g+UzCZ9spdnKzXmm37YM4krLLzaRHM05pk9NYdFf",
-   "/api/v0/v0.3/synthetic.mjs": "sha384-gzKRMfrzk6yGpne3E6CQFfFZG8tZ/XtO16vr2iJJHULWPL5kiOONEtAeVxwm3bXR",
-   "/api/v0/v0.3/verify-release.mjs": "sha384-hFEibXFJJnyXbt/hmk5l4B3/L0+ZGAzpCX1czOb0FGLmeCl+rt3uaQ7fGB3GxonP"
+   "/api/v0/v0.4/agent-grants.mjs": "sha384-UK+uLKJQ5VYyApXs2uDHsUUGhxPfl7lcSWGp1bYdTEJg3+DDxmC3U2dFhvP+27KH",
+   "/api/v0/v0.4/body-score.mjs": "sha384-tWFVl6Rzs8APabY456Ej23CFK0bBWeFQ+TRbL7aAPbvKHROKgHQ4hy3gtu5gCqBI",
+   "/api/v0/v0.4/config.js": "sha384-ZGGzbf/JjuHDbEE/TrrcjVL5VdtxV7Np06X0xA+zuvYs027eUfviTLDDNtApGEg3",
+   "/api/v0/v0.4/crypto.mjs": "sha384-mG5f5G87O3vscr6vdARecrm8/KvrEQRnQHcTGQc61bPnpNoa11Q6Zg8FVzf0C1sT",
+   "/api/v0/v0.4/device-key.mjs": "sha384-4rYRgAgQemGzLMJN0rx2pkvk9g4ON04lijd34MRo8OYXXMZAr+jFTMYMQLRsOEuv",
+   "/api/v0/v0.4/device.mjs": "sha384-L19BSO1KiDZzPQLzhgg4ZckNkTCUhxHMx3jFgXQHRzUySgO1rh/aipZmJzezRRey",
+   "/api/v0/v0.4/doctor-link.mjs": "sha384-Tv3q3GNl04h71zAd0hjbx7+mB82PWNTJAfv63s4XRT44AFLnMRLIrpyUplILhAdI",
+   "/api/v0/v0.4/drive-error.mjs": "sha384-nAe6BMHn1xLCtPQIN+xBeZnXydtvAxsXXw/gNMrf04IbDkWXvih2G10vv6BFoZvz",
+   "/api/v0/v0.4/drive-store.mjs": "sha384-r1liCyZxreI0MmguC9jK/n+gURiEh7sUC8erEAlGa+xVkCBa6eLTfYF31zu8hCs+",
+   "/api/v0/v0.4/entry-log.mjs": "sha384-OmOZosJaJ2MxhYNoVLVdmSeyJS5y3EzcWcm/HbbGt5nJqbgIGB659Z5KXXxWK1/r",
+   "/api/v0/v0.4/g17/v0.10.0/appdata.mjs": "sha384-z0rrYMrfDgHAFbpqiVGX/m9gHRgH/lSXUsjkiATZMW91taBbxrsnGzg4dQzjPCQY",
+   "/api/v0/v0.4/g17/v0.10.0/errors.mjs": "sha384-podypOnqiQ+0vTqp2Q1scEQqLXeEylnxZeCKs0Vbe6ejFNFoxLJBuJKrCk+FLn0A",
+   "/api/v0/v0.4/g17/v0.10.0/gmail.mjs": "sha384-uTLglr1bfRa2pd1Fb2PfrmK9uQfXEh2bpAhKCDoN/Rx4VJfcfkijfu4XRGwcH1rj",
+   "/api/v0/v0.4/g17/v0.10.0/identity.mjs": "sha384-w0r64VrEfcEucbmGmcfQIa0UxcAim9Y76qZJfv+NdNCQq3i1stQ6Fkpu9GBlvW9B",
+   "/api/v0/v0.4/g17/v0.10.0/index.mjs": "sha384-BsHGfuI0sxO+0AunPKtwKnwuvTVSMBeaQcQUl2KGl0ycuKhFEiAlFztypVQpOsqZ",
+   "/api/v0/v0.4/g17/v0.10.0/keystore.mjs": "sha384-GIOaw7So95Rpn7LlY5098Ntj3CWOU/tTRaVVoOlmlXx5IEpjbz+LwfvXf4rc4LX1",
+   "/api/v0/v0.4/g17/v0.10.0/sheets.mjs": "sha384-UigYtZL4gTuXa8+Vnk3Y9Wj2dTN48LNh7RSEz/0baJhNTwS8TfcEA/DmuMzsr/dx",
+   "/api/v0/v0.4/g17/v0.10.0/tabseal.mjs": "sha384-jAf78wIMhM6Bgm/G9XaAkq+JNnaDrCH06FR1kBywj2WU/wquyiXygR2o8MOlfxj2",
+   "/api/v0/v0.4/g17/v0.10.0/token.mjs": "sha384-7f1jLwtgkVY3rcLJKLHd4nmVeGp8XEz2tjkvNuDv5UKCSa+hoh7Qk+7okC0Xvcv3",
+   "/api/v0/v0.4/gis.mjs": "sha384-WN4rbw+Yw5WwOmr2BjseDBEUNYTtfk/nDswC7YMrqxeB86LQb9E210/9uHY8gH2u",
+   "/api/v0/v0.4/import-csv.mjs": "sha384-KPYPQmzEhfEeZ0yqwNPV9Bf4GS1zid/ztLdKSpV7+ctci/jpUuWXclEidDHLNFw1",
+   "/api/v0/v0.4/measures.mjs": "sha384-vtKuLgKRXRX8HjXBi7TlrEYdns7lEpUnTQSlvvuaPYuWgWqiz7VADjpt6+RKQoZF",
+   "/api/v0/v0.4/pain-store.mjs": "sha384-3WGG2a+DyoekZpUXml98dF1Vw3xTGSpf/c19AXIeiqm243EafI1q4aPN5efKUt6+",
+   "/api/v0/v0.4/person-keys.mjs": "sha384-7iON3uhDKhS2zqlhGZ/0/CXWvZW4kvETTZENGg0Ww0eNvCvscn59nr8cqWCtLsWl",
+   "/api/v0/v0.4/qr.mjs": "sha384-MLnW1ZvtMcFxlcI6JQw3z59HMyu7AxQyjT7CSRDTBOYSOb44e94yWGMN8Oz/wtRD",
+   "/api/v0/v0.4/question-overrides.mjs": "sha384-ZCsRs5X+ZECWipWxdIi/aXz1RPpJD+UtamJdcV62NE+cy63Zs1hszZVep5lj8G6a",
+   "/api/v0/v0.4/questionnaire.mjs": "sha384-9MvowLZerKkGVwreR7oEpcUy+Vj3n+rYqbQANzg54VA9Kq1GucrW+As6FRO+cZMq",
+   "/api/v0/v0.4/rehearsal.mjs": "sha384-YyqjmMwDPzyGbeldDGfyZ4e4FazqCwYNT05nmz5ByY28pbTMgKUGv16kWWviPr7+",
+   "/api/v0/v0.4/report-file.mjs": "sha384-0DlBBvHly/XfXTmsGAOTmp8JJvFA4A7HttCKoS4zUKvR9VoFQlKMkUWQChts8IrC",
+   "/api/v0/v0.4/results.mjs": "sha384-+kH6uRcKDqt71/Wv/lbC8d7IxZk8tXuW0fhX8Usi7c1sQz5DJktr86MUtKW+Qf+a",
+   "/api/v0/v0.4/sheet-format.mjs": "sha384-RnTYIp3EAxJgfnSuLos2Dg2WvO4/Wr4wLL9TtERB/Yte05hTTGJ+uK02/QebyPpV",
+   "/api/v0/v0.4/site-config.mjs": "sha384-IdwewSiJcjsnxT2eTQiO4rle5pYSOi2Xur9JfmxckCIfZ9v3z3YdLoEi2oA6AiuI",
+   "/api/v0/v0.4/site-origin.mjs": "sha384-Ex80hNHrtSS0rnyU7v2FjzFyR7WPw5zKTYluvctHwvDMXaGyQ1JZ1Elw0E2qkGtk",
+   "/api/v0/v0.4/store.mjs": "sha384-FdRtG7H3bi7ourYb8977BoViyRbjtYopzfLbBHp5fjwf4soKnVkhxMa62nv3r+ct",
+   "/api/v0/v0.4/synthetic.mjs": "sha384-gzKRMfrzk6yGpne3E6CQFfFZG8tZ/XtO16vr2iJJHULWPL5kiOONEtAeVxwm3bXR",
+   "/api/v0/v0.4/verify-release.mjs": "sha384-hFEibXFJJnyXbt/hmk5l4B3/L0+ZGAzpCX1czOb0FGLmeCl+rt3uaQ7fGB3GxonP"
   }
  }
 }
