@@ -2,8 +2,6 @@
    copied unchanged). Only what the template has no class for. */
 .mast .brand svg { color:var(--sea) }
 .notice-line { color:var(--muted) }
-.foot-sponsors { width:min(75rem,100% - 2 * var(--gutter)); margin:1.5rem auto 0; padding-top:1rem; border-top:1px solid var(--line); font-size:.85rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:.25rem 1.5rem }
-.foot-sponsors a { min-height:1.5rem }
 
 /* The records page */
 .app { padding-block:clamp(1rem,3vw,2rem) clamp(2.5rem,6vw,4rem) }

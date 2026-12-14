@@ -1,11 +1,17 @@
-/* The health family bar and footer line (AgileCell__Service__Health family.md), on every page of this site,
-   the seed's pages included. Self-contained: no variables from the other style sheets. Interim markup until
-   cl-1.health.site's reference lands in Site__Health. */
-.family-bar { display:flex; flex-wrap:wrap; gap:.15rem 1.25rem; justify-content:center; padding:.35rem 1rem; background:#103f43; font:600 .85rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif }
-.family-bar a { display:inline-flex; align-items:center; min-height:2rem; color:#d7ece6; text-decoration:none }
-.family-bar a:hover, .family-bar a:focus-visible { color:#fff; text-decoration:underline }
-.family-bar a[aria-current=page] { color:#fff; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.35em }
-/* On the seed's pages, the seed's "Sovereign Website" corner menu sits below the bar. */
-.family-bar ~ .family-credit { --family-top: 4.4rem }
-.family-foot { margin:.8rem 0 0; font-size:.85rem; line-height:1.6 }
-@media (max-width:30rem) { .family-bar ~ .family-credit { --family-top: 6.8rem } }
+/* The health family bar and footer credit, copied from the reference in Site__Health (overlay/files/assets/
+   health-site.css, c43795c; AgileCell__Service__Health family.md). Only aria-current differs between sites. */
+.health-sites { display:flex; flex-wrap:wrap; gap:.25rem 1.25rem; justify-content:center; padding:.45rem 1rem; background:#103e42; font:600 .9rem/1.4 system-ui, sans-serif }
+.health-sites a { color:#fff; text-decoration:none; padding:.2rem 0 }
+.health-sites a:hover, .health-sites a:focus-visible { text-decoration:underline; text-underline-offset:.3em }
+.health-sites a[aria-current] { text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.3em }
+.health-credit { margin-top:1.5rem; padding-top:1rem; border-top:1px solid #d8e5e2; color:#49636a; font-size:.9rem }
+.health-credit p { margin:.25rem 0 }
+.health-credit a { color:#006956 }
+@media print { .health-sites { display:none } }
+.site-foot > .health-credit { width:min(75rem,100% - 2rem); margin-inline:auto; padding-bottom:1rem }
+/* The seed's pages (start, agents, admin, policy): the Sovereign Website pop-up moves below the bar; further on
+   phones, where the bar wraps to two lines (this site's addition). */
+.health-sites ~ .family-credit { --family-top:4.4rem }
+@media (max-width:30rem) { .health-sites ~ .family-credit { --family-top:6.4rem } }
+/* The seed's pages follow the system's dark mode; the credit takes their dark colours there (this site's addition). */
+@media (prefers-color-scheme:dark) { body:not(.landing) .health-credit { color:#a8a69e; border-color:#2c2d29 } body:not(.landing) .health-credit a { color:#7fc3a0 } }
