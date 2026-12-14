@@ -122,6 +122,23 @@
       <div class="actions"><button type="button" id="i-run" disabled>Import into my Drive</button></div>
     </section>
 
+    <section id="chart" class="card" aria-labelledby="chart-title" hidden>
+      <h2 id="chart-title">Measurements over time</h2>
+      <p class="hint">From your Measurement records named Weight (kg), Resting heart rate (bpm), Sleep (hours) or Steps (steps a day), typed or imported. The From and To filters below apply here too.</p>
+      <div class="field chart-pick"><label for="c-measure">Measure</label><select id="c-measure"></select></div>
+      <figure class="chart">
+        <svg id="c-svg" viewBox="0 0 640 240" role="img" aria-labelledby="c-caption"></svg>
+        <figcaption id="c-caption"></figcaption>
+      </figure>
+      <details class="chart-numbers">
+        <summary>Show the numbers</summary>
+        <table>
+          <thead><tr><th scope="col">Day</th><th scope="col" id="c-unit">Value</th></tr></thead>
+          <tbody id="c-rows"></tbody>
+        </table>
+      </details>
+    </section>
+
     <section class="card" aria-labelledby="list-title">
       <h2 id="list-title">Your files and records</h2>
       <div class="filters">

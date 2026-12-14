@@ -7,6 +7,7 @@ import { createFakeGoogle } from './fake-google.mjs';
 import { join, filter, byMonth, size, sort, driveLink, safeOpenType } from './records.mjs';
 import { config } from './config.js';
 import { runUploadCheck } from './q1-check.mjs';
+import { measureSeries, layout as chartLayout, measureById } from './measure-chart.mjs';
 import { plan as planCsv, rowsFor, tooBig, TOO_BIG, MEASURES, IMPORT_UNITS } from './measure-import.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -187,12 +188,54 @@ function render() {
   else if (view === 'timeline') for (const m of byMonth(shown)) out.append(el('h3', { class: 'month', text: m.label }), el('ul', { class: 'records' }, m.records.map(recordItem)));
   else out.append(el('ul', { class: 'records' }, sort(shown).map(recordItem)));
   for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+  drawChart();
   const un = $('unlisted');
   un.hidden = !data.unlisted.length;
   $('unlisted-list').replaceChildren(...data.unlisted.map((f) => el('li', { class: 'record' },
     el('span', { class: 'icon', 'aria-hidden': 'true', text: 'File' }),
     el('div', {}, el('h3', { text: f.name }), el('p', { class: 'meta', text: [f.createdTime?.slice(0, 10), f.size != null && size(Number(f.size))].filter(Boolean).join(' · ') })),
     el('div', { class: 'acts' }, el('button', { type: 'button', class: 'secondary', text: 'Add details', onclick: () => giveDetails(f) })))));
+}
+
+// The measurements chart (measure-chart.mjs: the template's timeline() over this site's Measurement records).
+const SVG = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs = {}, text) {
+  const e = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+  if (text != null) e.textContent = text;
+  return e;
+}
+function drawChart() {
+  const { from, to } = filters();
+  const series = measureSeries(filter(data.records, { from, to }));
+  const card = $('chart'), pick = $('c-measure');
+  card.hidden = !series.size;
+  if (!series.size) return;
+  const ids = [...series.keys()];
+  const chosen = ids.includes(pick.value) ? pick.value : ids[0];
+  pick.replaceChildren(...ids.map((id) => el('option', { value: id, text: `${measureById(id).label} (${measureById(id).unit})` })));
+  pick.value = chosen;
+  const m = measureById(chosen), points = series.get(chosen);
+  // Laid out at the element's own width, so a phone keeps readable labels (fewer dates when narrow).
+  const width = Math.max(280, Math.round($('c-svg').getBoundingClientRect().width || 640));
+  const L = chartLayout(points, { width, height: 240, ticks: width < 480 ? 3 : 5 });
+  $('c-svg').setAttribute('viewBox', `0 0 ${L.width} ${L.height}`);
+  const g = [];
+  for (const t of L.yTicks) g.push(svg('line', { class: 'grid-line', x1: L.margin.left, x2: L.width - L.margin.right, y1: t.y, y2: t.y }), svg('text', { class: 'tick', x: L.margin.left - 8, y: t.y + 4, 'text-anchor': 'end' }, t.label));
+  for (const t of L.xTicks) g.push(svg('text', { class: 'tick', x: t.x, y: L.height - 8, 'text-anchor': t.anchor }, t.label));
+  g.push(svg('line', { class: 'axis', x1: L.margin.left, x2: L.width - L.margin.right, y1: L.height - L.margin.bottom, y2: L.height - L.margin.bottom }));
+  if (L.dots.length > 1) g.push(svg('path', { class: 'series', d: L.path }));
+  for (const d of L.dots) {
+    const dot = svg('circle', { class: 'dot', cx: d.x, cy: d.y, r: 3.5 });
+    dot.append(svg('title', {}, `${d.day}: ${d.value} ${m.unit}`));
+    g.push(dot);
+  }
+  $('c-svg').replaceChildren(...g);
+  const first = points[0], last = points[points.length - 1];
+  $('c-caption').textContent = `${m.label}: ${points.length} ${points.length === 1 ? 'reading' : 'readings'}`
+    + (points.length > 1 ? ` from ${first.day} to ${last.day}, between ${L.min} and ${L.max} ${m.unit}; latest ${last.value} ${m.unit}.` : ` on ${first.day}: ${first.value} ${m.unit}.`);
+  $('c-unit').textContent = `${m.label} (${m.unit})`;
+  $('c-rows').replaceChildren(...[...points].reverse().map((p) => el('tr', {}, el('td', { text: p.day }), el('td', { text: String(p.value) }))));
 }
 
 function giveDetails(f) {
@@ -347,6 +390,9 @@ function init() {
   $('i-file').addEventListener('change', readCsv);
   $('i-datefmt').addEventListener('change', () => { if (!csv) return; csv.dateFormat = $('i-datefmt').value || null; replan(); });
   $('i-run').addEventListener('click', runImport);
+  $('c-measure').addEventListener('change', drawChart);
+  let resized = 0;
+  window.addEventListener('resize', () => { clearTimeout(resized); resized = setTimeout(() => { if (!$('chart').hidden) drawChart(); }, 150); });
   for (const id of ['f-type', 'f-from', 'f-to', 'f-text']) $(id).addEventListener('input', render);
   $('f-clear').addEventListener('click', () => { for (const id of ['f-type', 'f-from', 'f-to', 'f-text']) $(id).value = ''; render(); });
   for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => { view = b.dataset.view; render(); });

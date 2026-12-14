@@ -21,7 +21,7 @@ const API = { line: 'v0', version: 'v0.4', commit: 'ceae0f93e8bf4ac332e86afeff1a
   manifestSha256: 'e02d3959ae219b4c676e4fecd829507feb9b2172ecb0ee06d205b164af40ee7f', g17: 'g17/v0.10.0' };
 // What this site may import from it. Agent access (agent-grants.mjs, qr.mjs) and the rest are served, as the folder is
 // copied whole, but never imported: no sharing in phase one (Dinis), agent access off until he decides.
-const ALLOWED = ['g17/v0.10.0/index.mjs', 'import-csv.mjs', 'measures.mjs'];
+const ALLOWED = ['entry-log.mjs', 'g17/v0.10.0/index.mjs', 'import-csv.mjs', 'measures.mjs'];
 const apiDir = join(site, 'api', API.line, API.version);
 
 test('API: only the pinned version is here', () => {
@@ -55,7 +55,7 @@ test('API: G17 files match G17\'s own manifest', () => {
   for (const f of gm.files) assert.equal(sha(readFileSync(join(g, f.path))), f.sha256, f.path);
 });
 
-test('API: this site imports only G17, measures and import-csv from it, by exact paths; never agent access', () => {
+test('API: this site imports only G17, measures, import-csv and entry-log from it, by exact paths; never agent access', () => {
   const code = (s) => s.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
   const uses = new Set();
   for (const p of walk(join(site, 'js')).filter((f) => /\.m?js$/.test(f))) {

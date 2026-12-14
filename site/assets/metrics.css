@@ -49,3 +49,16 @@ a.button.quiet { background:transparent; color:var(--sea); text-decoration:under
 a.button.secondary:hover, a.button.quiet:hover { background:#e1f4eb }
 .field { margin:0 }
 #status.ok { background:#e1f3e9; border-color:#bfdfcf; color:#194942 }
+
+/* The measurements chart (records page): drawn as SVG with classes only, so the CSP needs no inline style. */
+.chart-pick { max-width:20rem }
+.chart { margin:1rem 0 .5rem }
+.chart svg { display:block; width:100%; height:auto; max-height:22rem }
+.chart .axis { stroke:var(--line); stroke-width:1 }
+.chart .grid-line { stroke:var(--line); stroke-width:1; stroke-dasharray:3 4 }
+.chart .tick { fill:var(--muted); font-size:11px }
+.chart .series { fill:none; stroke:var(--sea); stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round }
+.chart .dot { fill:#fff; stroke:var(--sea); stroke-width:2 }
+.chart figcaption { color:var(--muted); font-size:.9rem; margin-top:.4rem }
+.chart-numbers table { border-collapse:collapse; margin-top:.5rem; font-size:.92rem }
+.chart-numbers th, .chart-numbers td { text-align:left; padding:.25rem 1.2rem .25rem 0; border-bottom:1px solid var(--line) }
