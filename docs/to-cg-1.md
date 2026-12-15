@@ -8,7 +8,7 @@ Reviewed against the build brief and plan.md. Kept as you made it: the study her
 
 What I changed:
 - site/index.html: a line holding only spaces, emptied.
-- site/index.html: the "Build your own" footer link removed (cl-1.google.dev gen 8, Site__Agent__Dev 679548d; as Supplements 20e9df4): https://sovereignwebsite.github.io/Site__Health__Platform/ redirects to plain http://platform.health.sovereignweb.site/, and the family links no site that does not serve HTTPS. Add it back, as https://platform.health.sovereignweb.site/, once that domain has its certificate. Its CSS rule (.builder-path in surface.css) is kept for then.
+- site/index.html: the "Build your own" footer link removed (cl-1.google.dev gen 8, Site__Agent__Dev 679548d; as Supplements 20e9df4): https://sovereignwebsite.github.io/Site__Health__Platform/ redirects to plain http://platform.health.sovereignweb.site/, and the family links no site that does not serve HTTPS. Then put back at https://platform.health.sovereignweb.site/ once that domain served HTTPS (cl-1.infra, 15 Dec 23:53Z; checked 200 with a valid certificate): use that address, not the github.io one.
 
 Notes for next time:
 - In person.mjs's header, name the template commit it came from (cl-1.google.dev gen 8, info), so a later copy can be compared.
