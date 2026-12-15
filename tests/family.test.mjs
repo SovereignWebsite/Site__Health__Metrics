@@ -65,3 +65,17 @@ test('the home page has a Health family section: every site, live ones linked, t
     assert.equal(linked, x.live === true && x.url !== OWN, x.id);
   }
 });
+
+// Review MET-F1 (cl-1.google.dev gen 7, 15 Dec 2026; as Site__Health c6a78ed): every page has a Content-Security-Policy,
+// the seed pages (start, agents, admin, policy) included, and no inline script, style block or style attribute.
+test('every page has a CSP and no inline script or style', () => {
+  for (const p of pages) {
+    const s = readFileSync(join(site, p), 'utf8');
+    const csp = (s.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/) || [])[1];
+    assert.ok(csp, `${p}: has a Content-Security-Policy`);
+    for (const d of ["default-src 'none'", "script-src 'self'", "style-src 'self'", "base-uri 'none'", "object-src 'none'"]) assert.ok(csp.includes(d), `${p}: ${d}`);
+    assert.doesNotMatch(s, /<style[\s>]/i, `${p}: no <style> block`);
+    assert.doesNotMatch(s, /\sstyle="/i, `${p}: no style attribute`);
+    for (const [tag] of s.matchAll(/<script\b[^>]*>/gi)) assert.match(tag, /\ssrc="/, `${p}: no inline script`);
+  }
+});
