@@ -62,3 +62,11 @@ a.button.secondary:hover, a.button.quiet:hover { background:#e1f4eb }
 .chart figcaption { color:var(--muted); font-size:.9rem; margin-top:.4rem }
 .chart-numbers table { border-collapse:collapse; margin-top:.5rem; font-size:.92rem }
 .chart-numbers th, .chart-numbers td { text-align:left; padding:.25rem 1.2rem .25rem 0; border-bottom:1px solid var(--line) }
+
+/* The home page's Health family list (family/family.json; the bar itself is family/health-family.css). */
+.family-list { padding-block:clamp(1.5rem,4vw,2.5rem) }
+.family-list ul { list-style:none; margin:1rem 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:.9rem }
+.family-list li { border:1px solid var(--line); border-radius:1rem; padding:1rem 1.1rem; background:#fff }
+.family-list h3 { margin:0 0 .3rem; font-size:1.05rem; color:var(--deep) }
+.family-list p { margin:0; color:var(--muted); font-size:.92rem }
+.family-list .here, .family-list .soon { font-weight:500; color:var(--muted); font-size:.85rem }

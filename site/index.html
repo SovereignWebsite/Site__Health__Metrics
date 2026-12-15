@@ -29,10 +29,12 @@
 <link rel="stylesheet" href="vendor/health-check/75fd07e/assets/doc.css">
 <link rel="stylesheet" href="assets/metrics.css">
 <link rel="stylesheet" href="assets/family.css">
+<link rel="stylesheet" href="/family/health-family.css">
+<script type="module" src="/family/health-family.mjs"></script>
 </head>
 <body class="landing">
 <a class="skip" href="#main">Skip to content</a>
-<nav class="health-sites" aria-label="Health family"><a href="https://health.sovereignweb.site/">Health</a><a href="https://mykneescore.health.sovereignweb.site/">My Knee Score</a><a href="https://metrics.health.sovereignweb.site/" aria-current="page">Health metrics</a><a href="https://supplements.health.sovereignweb.site/">Supplements</a></nav>
+<nav class="health-sites" aria-label="Health family" data-health-family></nav>
 <header class="mast">
   <a class="brand" href="./">
     <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path d="M8 27V17M15 27V11M22 27V20M29 27V8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
@@ -89,6 +91,19 @@
       <a class="ghost" href="records/?demo=1">Try the demo</a>
     </div>
   </section>
+  <section class="family-list" aria-labelledby="family-title">
+    <h2 id="family-title">Health family</h2>
+    <p>Health metrics is one of a family of health sites. Each keeps your data in your own browser or your own Google Drive.</p>
+    <ul>
+      <li><h3><a href="https://health.sovereignweb.site/">Health</a></h3><p>A short health check-up you keep yourself: compare check-ups over time, with your record in your own Google Drive, not on our servers.</p></li>
+      <li><h3>Health metrics <span class="here">(this site)</span></h3><p>A personal health data repository: your files and records, kept in your own Google Drive, with a Google sign-in.</p></li>
+      <li><h3><a href="https://supplements.health.sovereignweb.site/">Supplements</a></h3><p>Keep a record of the supplements you take, with photos and a daily log, in your own Google Drive, with a Google sign-in.</p></li>
+      <li><h3><a href="https://skeleton.health.sovereignweb.site/">Skeleton</a></h3><p>A 3D skeleton viewer for biomechanics, starting with the back. Client-side only; no person's data in the repository.</p></li>
+      <li><h3>Simulation <span class="soon">(not online yet)</span></h3><p>"What if" simulations on a digital body: limitations in, stress points and side effects out. Client-side only; no person's data in the repository.</p></li>
+      <li><h3><a href="https://elbow.health.sovereignweb.site/">Elbow</a></h3><p>Zoomed-in 3D diagrams and animations of the elbow and arm, for biomechanics. Client-side only; no person's data in the repository.</p></li>
+      <li><h3><a href="https://ankle.health.sovereignweb.site/">Ankle</a></h3><p>Zoomed-in 3D diagrams and animations of the ankle, for biomechanics. Client-side only; no person's data in the repository.</p></li>
+    </ul>
+  </section>
 </main>
 <footer class="site-foot">
   <div class="foot-grid">
@@ -106,7 +121,7 @@
     </nav>
     <nav aria-labelledby="foot-health">
       <h2 id="foot-health">Health sites</h2>
-      <ul><li><a href="https://health.sovereignweb.site/">Health</a></li><li><a href="https://mykneescore.health.sovereignweb.site/">My Knee Score</a></li><li><a href="https://supplements.health.sovereignweb.site/">Supplements</a></li></ul>
+      <ul><li><a href="https://health.sovereignweb.site/">Health</a></li><li><a href="https://supplements.health.sovereignweb.site/">Supplements</a></li><li><a href="https://skeleton.health.sovereignweb.site/">Skeleton</a></li><li><a href="https://elbow.health.sovereignweb.site/">Elbow</a></li><li><a href="https://ankle.health.sovereignweb.site/">Ankle</a></li></ul>
     </nav>
     <nav aria-labelledby="foot-about">
       <h2 id="foot-about">About</h2>
