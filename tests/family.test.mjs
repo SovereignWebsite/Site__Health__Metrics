@@ -1,6 +1,6 @@
 // The health family (Dinis, 15 Dec 2026 ~21:03Z: "build and connect all these sites together"; My Knee Score left the
-// family at ~21:06Z). site/family/ is copied byte for byte from Site__Health 3b60e77 (overlay/files/family/, with the
-// DM Sans fonts; earlier 67e7ace); every
+// family at ~21:06Z). site/family/ is copied byte for byte from Site__Health 7c73a03 (site/family/, with the
+// DM Sans fonts; earlier 3b60e77, 67e7ace); every
 // page carries the empty bar the module fills; the footer list and the home page's Health family section are written
 // by hand from family.json, and this test fails as soon as family.json changes without them.
 import { test } from 'node:test';
@@ -15,7 +15,7 @@ const sha = (p) => createHash('sha256').update(readFileSync(join(site, p))).dige
 const PIN = {
   'family/family.json': '06db6865c4921ebbaef68ad96ce7dcb910bab4f65eb6214cc6b877afd8fdb8a4',
   'family/health-family.mjs': '282ad6929e2d03b08c6cc59c3ca73f3754983c30538f86d41ccc05c3f06b8fea',
-  'family/health-family.css': '2c1a522b5bfee19ffb13552f97febbfbf0a54a30eb02091eaaa618b39014bbf9',
+  'family/health-family.css': '74939987f5257e38b41e9545583fa2ba53df7ce7ca0682db7cf6fbea22ba29c6',
   'family/fonts/DMSans_400Regular.woff': '526a747ed43de2b823a6678ca214cb691be0a75b9ed8fc40cd92e8809b881427',
   'family/fonts/DMSans_700Bold.woff': '0d9f38fa8d524dacae577263afa3df290c80deef2ae0b0c211800013881c4a79',
   'family/fonts/OFL.txt': '9af36190332437f5ecd09974de43c1f7c77a310a996cdd8ceb25628b458840e1',
@@ -26,7 +26,7 @@ const walk = (d, p = '') => readdirSync(d).flatMap((n) => (statSync(join(d, n)).
 const pages = walk(site).filter((f) => f.endsWith('.html') && !f.startsWith('api/') && !f.startsWith('vendor/'));
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-test('the family files are Site__Health 3b60e77 byte for byte, and nothing else is in /family/', () => {
+test('the family files are Site__Health 7c73a03 byte for byte, and nothing else is in /family/', () => {
   for (const [p, h] of Object.entries(PIN)) assert.equal(sha(p), h, p);
   assert.deepEqual(walk(join(site, 'family')).map((f) => `family/${f}`).sort(), Object.keys(PIN).sort());
 });
