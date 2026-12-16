@@ -14,7 +14,7 @@ body header.guide-head nav a:hover{text-decoration:underline}
 body header.guide-head .switcher{margin:0;padding:3px;flex:none}
 body .guide-head .switcher[hidden]{display:none}
 body header.guide-head .switcher button[aria-pressed=true]{background:var(--action);color:var(--on)}
-body:has(.guide-head) :focus-visible{outline:3px solid var(--signal);outline-offset:3px}
+body:has(.guide-head) :is(header.guide-head,main,.family-credit) :focus-visible{outline:3px solid var(--signal);outline-offset:3px}
 body:has(.guide-head) main#main{width:min(75rem,100% - 2.5rem);max-width:none;margin:0 auto;padding:0 0 3rem;box-sizing:border-box}
 body:has(.guide-head) main#main>.study{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);max-width:none;align-items:center;gap:3%;padding:clamp(2rem,4vw,4.5rem) 0;margin:0;border:0;border-radius:0;box-shadow:none}
 body:has(.guide-head) .study .words{min-width:0;text-align:left}

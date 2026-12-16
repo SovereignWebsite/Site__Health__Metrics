@@ -1,0 +1,16 @@
+{
+  "links": [
+    [
+      "Your records",
+      "/records/"
+    ],
+    [
+      "Try the demo",
+      "/records/?demo=1"
+    ],
+    [
+      "Privacy",
+      "/privacy/"
+    ]
+  ]
+}
