@@ -3,19 +3,34 @@
 // style it; the site mark's licence record names the file it covers by hash.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
 const site = new URL('../site/', import.meta.url).pathname;
 const assets = join(site, 'assets');
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+// Every stylesheet this site serves as its own: all of site/ except the family files (copied from Site__Health), the
+// frozen API and the vendored template CSS (both copied unchanged).
+const walk = (d, p = '') => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n), `${p}${n}/`) : [`${p}${n}`]));
+const own = walk(site).filter((f) => f.endsWith('.css') && !/^(family|api|vendor)\//.test(f));
 
 test('no stylesheet of this site styles the family bar, and none adds visible text through content', () => {
-  for (const f of readdirSync(assets).filter((n) => n.endsWith('.css'))) {
-    const css = strip(readFileSync(join(assets, f), 'utf8'));
+  assert.ok(own.includes('assets/guide.css'));
+  for (const f of own) {
+    const css = strip(readFileSync(join(site, f), 'utf8'));
     assert.ok(!css.includes('.health-sites'), `${f} names .health-sites`);
     assert.ok(!/content:\s*["'][^"']*[^"'\s][^"']*["']/.test(css), `${f} generates text with content`);
+  }
+});
+
+test('a focus rule in guide.css never reaches the family bar or the skip link (FR-1)', () => {
+  const css = strip(readFileSync(join(assets, 'guide.css'), 'utf8'));
+  for (const rule of css.match(/[^{}]+\{[^}]*\}/g) || []) {
+    const sel = rule.slice(0, rule.indexOf('{'));
+    for (const one of sel.split(',')) if (one.includes(':focus-visible')) {
+      assert.match(one, /:is\(header\.guide-head,main,\.family-credit\)\s+:focus-visible|header\.guide-head|main|\.family-credit|\.study|\.guide-notes/, `unscoped focus rule: ${one.trim()}`);
+    }
   }
 });
 
