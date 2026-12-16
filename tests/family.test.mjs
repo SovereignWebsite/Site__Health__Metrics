@@ -1,5 +1,6 @@
 // The health family (Dinis, 15 Dec 2026 ~21:03Z: "build and connect all these sites together"; My Knee Score left the
-// family at ~21:06Z). site/family/ is copied byte for byte from Site__Health 67e7ace (overlay/files/family/); every
+// family at ~21:06Z). site/family/ is copied byte for byte from Site__Health 3b60e77 (overlay/files/family/, with the
+// DM Sans fonts; earlier 67e7ace); every
 // page carries the empty bar the module fills; the footer list and the home page's Health family section are written
 // by hand from family.json, and this test fails as soon as family.json changes without them.
 import { test } from 'node:test';
@@ -12,9 +13,12 @@ import { familyLinks } from '../site/family/health-family.mjs';
 const site = new URL('../site/', import.meta.url).pathname;
 const sha = (p) => createHash('sha256').update(readFileSync(join(site, p))).digest('hex');
 const PIN = {
-  'family/family.json': 'daf623b050d113962516d4add271ee85baa9eb486aeeb431e8a71adcc073bc72',
+  'family/family.json': '06db6865c4921ebbaef68ad96ce7dcb910bab4f65eb6214cc6b877afd8fdb8a4',
   'family/health-family.mjs': '282ad6929e2d03b08c6cc59c3ca73f3754983c30538f86d41ccc05c3f06b8fea',
-  'family/health-family.css': '1cb5441838fda3b3f477c35073f27d9e072e1cec8af9ec9bd91c3e369a5339f7',
+  'family/health-family.css': '2c1a522b5bfee19ffb13552f97febbfbf0a54a30eb02091eaaa618b39014bbf9',
+  'family/fonts/DMSans_400Regular.woff': '526a747ed43de2b823a6678ca214cb691be0a75b9ed8fc40cd92e8809b881427',
+  'family/fonts/DMSans_700Bold.woff': '0d9f38fa8d524dacae577263afa3df290c80deef2ae0b0c211800013881c4a79',
+  'family/fonts/OFL.txt': '9af36190332437f5ecd09974de43c1f7c77a310a996cdd8ceb25628b458840e1',
 };
 const OWN = 'https://metrics.health.sovereignweb.site/';
 const family = JSON.parse(readFileSync(join(site, 'family/family.json'), 'utf8'));
@@ -22,9 +26,9 @@ const walk = (d, p = '') => readdirSync(d).flatMap((n) => (statSync(join(d, n)).
 const pages = walk(site).filter((f) => f.endsWith('.html') && !f.startsWith('api/') && !f.startsWith('vendor/'));
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-test('the three family files are Site__Health 67e7ace byte for byte, and nothing else is in /family/', () => {
+test('the family files are Site__Health 3b60e77 byte for byte, and nothing else is in /family/', () => {
   for (const [p, h] of Object.entries(PIN)) assert.equal(sha(p), h, p);
-  assert.deepEqual(readdirSync(join(site, 'family')).sort(), ['family.json', 'health-family.css', 'health-family.mjs']);
+  assert.deepEqual(walk(join(site, 'family')).map((f) => `family/${f}`).sort(), Object.keys(PIN).sort());
 });
 
 test('every page: the family CSS and module once, one empty bar, no old static bar, no My Knee Score', () => {
@@ -73,7 +77,7 @@ test('every page has a CSP and no inline script or style', () => {
     const s = readFileSync(join(site, p), 'utf8');
     const csp = (s.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/) || [])[1];
     assert.ok(csp, `${p}: has a Content-Security-Policy`);
-    for (const d of ["default-src 'none'", "script-src 'self'", "style-src 'self'", "base-uri 'none'", "object-src 'none'"]) assert.ok(csp.includes(d), `${p}: ${d}`);
+    for (const d of ["default-src 'none'", "script-src 'self'", "style-src 'self'", "font-src 'self'", "base-uri 'none'", "object-src 'none'"]) assert.ok(csp.includes(d), `${p}: ${d}`);
     assert.doesNotMatch(s, /<style[\s>]/i, `${p}: no <style> block`);
     assert.doesNotMatch(s, /\sstyle="/i, `${p}: no style attribute`);
     for (const [tag] of s.matchAll(/<script\b[^>]*>/gi)) assert.match(tag, /\ssrc="/, `${p}: no inline script`);
