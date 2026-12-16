@@ -31,6 +31,9 @@
 <link rel="stylesheet" href="assets/family.css">
 <link rel="stylesheet" href="/family/health-family.css">
 <script type="module" src="/family/health-family.mjs"></script>
+<link rel="stylesheet" href="/assets/surface.css">
+<script type="module" src="/assets/mode.mjs"></script>
+<script type="module" src="/assets/person.mjs"></script>
 </head>
 <body class="landing">
 <a class="skip" href="#main">Skip to content</a>
@@ -43,21 +46,20 @@
   <nav aria-label="Main"><a href="records/">Your records</a><a href="records/?demo=1">Try the demo</a><a href="privacy/">Privacy</a></nav>
 </header>
 <main id="main">
-  <div class="hero">
-    <div class="intro">
-      <p class="eyebrow">Your health data repository</p>
-      <h1>Keep your health records in one place you own.</h1>
+  <div class="study"><div class="words"><p class="eyebrow">Your health data repository</p>
+      <h1>Your records,<br><em>in one place.</em></h1>
       <p class="lede">Add blood tests, scans, videos, photos, measurements and notes. Everything goes into a folder in your own Google Drive, with a sheet that lists what each one is and when.</p>
-    </div>
-    <div class="intro hero-next">
+
       <div class="actions">
         <a class="google-login" href="records/">Sign in with Google</a>
         <a href="records/?demo=1">Try the demo</a>
       </div>
       <p class="fine">Sign-in asks once for who you are and access only to the files this site creates in your Drive and its app data. It cannot see anything else in your Drive.</p>
       <p class="fine">The demo uses fictional records, sends nothing to Google and is cleared when you reload.</p>
-    </div>
-  </div>
+    <div class="switcher" role="group" aria-label="Appearance" hidden><button type="button" data-appearance-choice="light">Light</button><button type="button" data-appearance-choice="dark">Dark</button></div></div><figure>
+<div class="orbit"><canvas class="person" tabindex="0" role="img" aria-label="Digital Me, illustrative figure. Drag or use arrow keys to turn." width="600" height="940"></canvas><div class="reading"><small>Digital Me</small>Reference view</div></div>
+<div class="tools"><button type="button" data-spin>Rotate</button><button type="button" data-front>Front</button></div>
+<figcaption>Illustration only. No personal data is displayed.</figcaption></figure></div>
 
   <section class="benefits" aria-labelledby="steps-title">
     <h2 class="sr" id="steps-title">How it works</h2>
@@ -106,6 +108,7 @@
   </section>
 </main>
 <footer class="site-foot">
+  <p class="builder-path"><a href="https://platform.health.sovereignweb.site/">Build your own</a></p>
   <div class="foot-grid">
     <div class="foot-brand">
       <a class="brand" href="./">
