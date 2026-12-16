@@ -1,4 +1,5 @@
-/* Site navigation below the family menu. Works with plain links, including without script. */
+/* Site navigation below the family menu. Works with plain links, including without script. One mark on every page:
+   the bar chart drawn inline in the masthead (brand.svg is the favicon only). */
 body header:has(> nav.local-links) {
   display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start;
   gap:.65rem 1.35rem; box-sizing:border-box; height:auto;
@@ -9,11 +10,7 @@ body header:has(> nav.local-links) > :is(.name,.brand) {
   font:700 1.16rem/1.25 var(--fam-font,system-ui,sans-serif);
   letter-spacing:-.035em; text-decoration:none; min-width:0;
 }
-body header:has(> nav.local-links) > :is(.name,.brand)::before {
-  content:""; flex:0 0 2.15rem; height:2.15rem; width:2.15rem;
-  background:url(brand.svg) center / contain no-repeat;
-}
-body header:has(> nav.local-links) > .brand svg { display:none }
+body header:has(> nav.local-links) > :is(.name,.brand) svg { flex:none; width:2.15rem; height:2.15rem; color:var(--sea,#076459) }
 body header:has(> nav.local-links) nav.local-links {
   display:flex; flex-flow:row wrap; align-items:center; gap:.25rem 1.2rem;
   min-width:0; margin:0; padding:0; width:auto;
@@ -46,6 +43,3 @@ body:has(.family-credit) header:has(> nav.local-links) { padding-right:9.5rem }
   body header:has(> nav.local-links) a.clinic { gap:.33rem; order:6 }
 }
 
-/* Keep the native bar-chart mark in the records masthead. */
-body header.mast:has(> nav.local-links) > .brand::before { content:none }
-body header.mast:has(> nav.local-links) > .brand svg { display:block; width:2.15rem; height:2.15rem }

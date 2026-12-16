@@ -1,6 +1,7 @@
-"""Rebuild static local navigation. tools/local-menu.json is the site's menu from
-Site__Health overlay/files/family/family.json. Keep the pinned bar independent.
-Run before regenerating product and ingredient pages from the privacy shell.
+"""Rebuild Health metrics' local navigation (the menu under the family bar) in every page's
+masthead, from this site's "menu" in site/family/family.json (copied byte for byte from
+Site__Health). Run after copying new family files: python3 tools/build_local.py.
+tests/local-nav.test.mjs fails when a page's menu and family.json disagree.
 """
 from pathlib import Path
 from html import escape
@@ -8,7 +9,7 @@ import json, re
 
 root = Path(__file__).resolve().parents[1]
 site = root / 'site'
-menu = json.loads((root / 'tools/local-menu.json').read_text())
+menu = next(x for x in json.loads((site / 'family/family.json').read_text())['sites'] if x['id'] == 'metrics')['menu']
 for page in sorted(site.rglob('*.html')):
     source = page.read_text()
     path = '/' + page.relative_to(site).as_posix().removesuffix('index.html')
