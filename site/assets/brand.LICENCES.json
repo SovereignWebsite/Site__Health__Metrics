@@ -1,0 +1,14 @@
+{
+  "asset": "brand.svg",
+  "site": "Metrics",
+  "source": "Original Sovereign Health identity, cg-1.health.skeleton, 16 December 2026. SVG drawn in code from a generated visual concept. No external assets.",
+  "licence": "CC BY 4.0",
+  "terms": "https://creativecommons.org/licenses/by/4.0/",
+  "sha256": "5a1302a2d45bcfd47c38b308a885b8d85c78601adb289b93637d0f2462893648",
+  "related": {
+    "asset": "pulse.svg",
+    "sha256": "3ff42632fc2a4562d881ed8d33be4cd56fe9905e7d6f21ba97e7225f5658cda2",
+    "licence": "CC BY 4.0",
+    "source": "Same original family identity, Health hub mark."
+  }
+}
